@@ -591,7 +591,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 button.srow{width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;cursor:pointer}
 .srow:focus-visible{outline-offset:0}
 .jug-bus{margin-bottom:18px;position:relative;max-width:420px}
-.jug-sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--bg-2);border:1.5px solid var(--linea-2);border-radius:10px;z-index:20;overflow:hidden;display:none}
+.jug-sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--bg-2);border:1.5px solid var(--linea-2);border-radius:10px;z-index:20;overflow:hidden auto;max-height:min(420px,55vh);overscroll-behavior:contain;display:none}
 .jug-sug.on{display:block}
 .jug-sug button{display:flex;justify-content:space-between;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;background:transparent;text-align:left;font-size:15px}
 .jug-sug button:hover,.jug-sug button:focus-visible{background:var(--sup-2)}
@@ -791,7 +791,8 @@ html.pn-on,html.pn-on body{overflow:hidden}
 .shr.solo{margin:0;padding:4px 10px;min-height:36px}
 
 /* ───────────── MENÚ FLOTANTE ───────────── */
-.flot{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.flot>*{pointer-events:auto}
+.flot{pointer-events:none;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 html.pn-on .flot{display:none}
 .flot button{display:inline-flex;align-items:center;gap:8px;min-height:48px;min-width:48px;justify-content:center;padding:8px 14px;border-radius:999px;border:1.5px solid var(--linea-2);background:rgba(14,14,14,.92);backdrop-filter:blur(6px);color:var(--txt);font-weight:800;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 .flot .arriba{transition:opacity .2s,transform .2s}
@@ -2748,8 +2749,8 @@ function initFichas(){
     const t = norm(q.value).trim();
     if(!t){ sug.classList.remove("on"); sug.innerHTML=""; return; }
     const ws = t.split(/\s+/);
-    const r = JUG_L.filter(o=>ws.every(w=>o._s.includes(w))).slice(0,8);
-    sug.innerHTML = r.length ? r.map(o=>`<button type="button" data-jug="${esc(o.k)}"><span>${esc(o.j)}</span><small class="${o.club==="RC"?"rc-t":"nob-t"}">${NOM[o.club]} · ${o.goles}</small></button>`).join("")
+    const todos = JUG_L.filter(o=>ws.every(w=>o._s.includes(w))), r = todos.slice(0,60);
+    sug.innerHTML = r.length ? r.map(o=>`<button type="button" data-jug="${esc(o.k)}"><span>${esc(o.j)}</span><small class="${o.club==="RC"?"rc-t":"nob-t"}">${NOM[o.club]} · ${o.goles}</small></button>`).join("") + (todos.length>r.length ? `<div class="sc-empty">Hay ${todos.length-r.length} más: escribí más letras.</div>` : "")
       : `<div class="sc-empty">No hay goleadores con ese nombre.</div>`;
     sug.classList.add("on");
   };
@@ -2902,20 +2903,21 @@ const ORDEN = DATA.filter(conRes).slice().sort(chron);
 const HIST = new Map(); { let d=0; ORDEN.forEach((m,i)=>{ if(m.g==="RC") d++; else if(m.g==="NOB") d--; HIST.set(m._id,{n:i+1,d}); }); }
 
 /* ── El panel ── */
-const SH = {st:[], foco:null};
+const SH = {st:[], foco:null, id:Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+// el id evita que, al recargar con el panel abierto, los pasos viejos del historial no dejen cerrarlo
 function shAbrir(v, reemplazar){
   if(!SH.st.length) SH.foco = document.activeElement;
-  if(reemplazar && SH.st.length){ SH.st[SH.st.length-1] = v; history.replaceState({sh:SH.st.length},""); }
+  if(reemplazar && SH.st.length){ SH.st[SH.st.length-1] = v; history.replaceState({sh:SH.st.length, id:SH.id},""); }
   else {
-    if(SH.st.length>=6){ SH.st.splice(1,1); SH.st.push(v); history.replaceState({sh:SH.st.length},""); }
-    else { SH.st.push(v); history.pushState({sh:SH.st.length},""); }
+    if(SH.st.length>=6){ SH.st.splice(1,1); SH.st.push(v); history.replaceState({sh:SH.st.length, id:SH.id},""); }
+    else { SH.st.push(v); history.pushState({sh:SH.st.length, id:SH.id},""); }
   }
   shDibujar();
 }
 function shVolver(){ history.back(); }
 function shCerrar(){ const n = SH.st.length; if(n) history.go(-n); }
 window.addEventListener("popstate", e=>{
-  const n = (e.state && e.state.sh) || 0;
+  const n = (e.state && e.state.id===SH.id && e.state.sh) || 0;
   if(n < SH.st.length){ SH.st.length = n; shDibujar(); }
 });
 /* Mientras el panel está abierto, el resto de la página queda inerte: el foco del teclado
@@ -3027,30 +3029,33 @@ function vistaGoleadores(v){
   const tabla = club => { const mp=new Map(); for(const m of ms) for(const g of (club==="RC"?m.grc:m.gnob)){ if(g.ag||!g.j) continue; const o=mp.get(g.j)||{j:g.j,g:0,p:0,f1:m.f,f2:m.f}; o.g+=(+g.c||1); o.p++; if(m.f<o.f1) o.f1=m.f; if(m.f>o.f2) o.f2=m.f; mp.set(g.j,o); } return [...mp.values()].sort((a,b)=>b.g-a.g||(a.f2<b.f2?1:a.f2>b.f2?-1:0)||a.j.localeCompare(b.j,"es")); };
   const club = v.club || "RC", arr = tabla(club);
   const cls = club==="RC"?"rc-t":"nob-t";
+  const fila = (c,o,conClub) => { const k = c==="RC"?"rc-t":"nob-t", a1 = o.f1.slice(0,4), a2 = o.f2.slice(0,4);
+    return `<li><button type="button" class="pn-row" data-jug="${esc(c+"|"+o.j)}"><span class="r1">${esc(o.j)}</span><span class="r2">${conClub?`<span class="${k}">${NOM[c]}</span> · `:""}${a1===a2?a1:a1+"–"+a2} · ${plural(o.p,"clásico")} con gol</span><b class="${k}" style="grid-row:1/3;grid-column:2;font-family:var(--f-display);font-weight:400;font-size:28px">${o.g}</b></button></li>`; };
   let html = "", prev = null, pos = 0;
   for(const o of arr){
     pos++;
     if(o.g!==prev){ if(prev!==null) html += `</ol>`; const n = arr.filter(x=>x.g===o.g).length; html += `<h4 class="gl-h"><span class="${cls}">${o.g} ${o.g===1?"gol":"goles"}</span> · ${plural(n,"jugador","jugadores")}</h4><ol class="pn-list">`; prev = o.g; }
-    const a1 = o.f1.slice(0,4), a2 = o.f2.slice(0,4);
-    html += `<li><button type="button" class="pn-row" data-jug="${esc(club+"|"+o.j)}"><span class="r1">${esc(o.j)}</span><span class="r2">${a1===a2?a1:a1+"–"+a2} · ${plural(o.p,"clásico")} con gol</span><b class="${cls}" style="grid-row:1/3;grid-column:2;font-family:var(--f-display);font-weight:400;font-size:28px">${o.g}</b></button></li>`;
+    html += fila(club, o);
   }
   if(prev!==null) html += `</ol>`;
   const full = `<div class="pn-h"><div class="k">${plural(ms.length,"clásico")}</div><h3 id="shT" tabindex="-1">${esc(R.t)}</h3><p>De los que más goles hicieron a los que hicieron uno. Con los mismos goles, primero los más recientes. Tocá un jugador para ver su ficha.</p></div>
     <div class="pn-sec"><div class="pn-sum" style="grid-template-columns:1fr 1fr">
       <button type="button" class="s-rc" data-c="RC" aria-pressed="${club==="RC"}"><b>${tabla("RC").length}</b><span>De Central</span></button>
       <button type="button" class="s-nob" data-c="NOB" aria-pressed="${club==="NOB"}"><b>${tabla("NOB").length}</b><span>De Newell's</span></button></div>
-      <div class="gl-q"><label class="sr" for="glQ">Filtrar por nombre</label><input id="glQ" type="search" placeholder="Si querés, escribí un nombre para filtrar…" autocomplete="off" value="${esc(v.q||"")}"></div></div>
+      <div class="gl-q"><label class="sr" for="glQ">Buscar por nombre en los dos equipos</label><input id="glQ" type="search" placeholder="Buscá un nombre en los dos equipos…" autocomplete="off" value="${esc(v.q||"")}"></div></div>
+    <div id="glRes" hidden></div>
     <div id="glLista">${html || `<div class="pn-empty">Sin goleadores en estos partidos.</div>`}</div>
-    <div class="pn-empty" id="glNada" hidden>Ningún goleador con ese nombre.</div>`;
+    <div class="pn-empty" id="glNada" hidden>Ningún goleador con ese nombre, ni en Central ni en Newell's.</div>`;
+  // al escribir un nombre se busca SIEMPRE en los dos equipos, sin importar cuál esté elegido
   const filtrarGl = b => {
-    const ws = norm(v.q||"").trim().split(/\s+/).filter(Boolean); let total = 0;
-    $$(".gl-h", b).forEach(hd=>{ const ol = hd.nextElementSibling; let vis = 0;
-      $$("li", ol).forEach(li=>{ const ok = ws.every(w=>norm(li.textContent).includes(w)); li.hidden = !ok; if(ok) vis++; });
-      hd.hidden = !vis; ol.hidden = !vis; total += vis; });
-    const nada = $("#glNada", b); if(nada) nada.hidden = total>0;
+    const ws = norm(v.q||"").trim().split(/\s+/).filter(Boolean), hay = ws.length>0;
+    const res = !hay ? [] : ["RC","NOB"].flatMap(c=>tabla(c).filter(o=>ws.every(w=>norm(o.j).includes(w))).map(o=>({c,o}))).sort((a,b)=>b.o.g-a.o.g||a.o.j.localeCompare(b.o.j,"es"));
+    $("#glLista", b).hidden = hay; $("#glRes", b).hidden = !res.length; $("#glNada", b).hidden = !hay || res.length>0;
+    $("#glRes", b).innerHTML = res.length ? `<h4 class="gl-h">${plural(res.length,"jugador encontrado","jugadores encontrados")}</h4><ol class="pn-list">${res.map(({c,o})=>fila(c,o,true)).join("")}</ol>` : "";
+    $$(".pn-sum button",b).forEach(x=>x.setAttribute("aria-pressed", String(hay || x.dataset.c===club)));
   };
   return {titulo:R.t, html:full, after(b){
-    $$(".pn-sum button",b).forEach(x=>x.addEventListener("click",()=>{ v.club=x.dataset.c; shDibujar(); }));
+    $$(".pn-sum button",b).forEach(x=>x.addEventListener("click",()=>{ v.club=x.dataset.c; v.q=""; shDibujar(); }));
     const q = $("#glQ", b); q.addEventListener("input", ()=>{ v.q = q.value; filtrarGl(b); }); if(v.q) filtrarGl(b);
   }};
 }
