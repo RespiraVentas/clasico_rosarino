@@ -988,6 +988,13 @@ html.pn-on .flot{display:none}
 .ps-x{min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--txt-2);background:transparent;color:var(--txt);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
 .ps-x:hover{background:var(--sup-2);border-color:var(--txt)}
 .ps-x[hidden]{display:none}
+.ps-a{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.vsh{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:0;padding:6px 18px;border-radius:999px;border:1.5px solid var(--per);background:var(--per);color:var(--per-ink);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.vsh:hover{filter:brightness(1.1)}
+.vsh[hidden]{display:none}
+.pz-ac{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px}
+.pz-ac .pz-go.v{margin-top:0}.pz-ac .vsh{min-height:52px;font-size:17px;padding:8px 24px;background:transparent;color:var(--per)}
+@media (max-width:760px){.pz-ac .vsh{width:100%;justify-content:center}}
 .dcs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
 .dcs[hidden]{display:none}
 .dcs>span{font-size:14px;font-weight:700;color:var(--txt-2);margin-right:4px}
@@ -3344,6 +3351,11 @@ function perTit(pal, k){
   if(k[0]==="u") return `${pal} los ${perTxt(k)}`;
   const [a,b] = k.slice(1).split("-"); return a===b ? `${pal} ${a}` : `${pal.replace(/ (de|en)$/,"")} entre ${a} y ${b}`;
 }
+/* Para compartir Goleadores: el que más hizo de cada club, tal como se ve en la lista */
+function golTxt(){
+  return [["Central","#scRc"],["Newell's","#scNob"]].map(([n,q])=>{ const f = $$(q+" .srow"), g = x=>+$(".gl",x).textContent; if(!f.length) return `${n}: sin goles`;
+    const max = g(f[0]), ig = f.filter(x=>g(x)===max).length; return `${n}: ${$(".nm",f[0]).textContent}, ${plural(max,"gol","goles")}${ig>1?" (no es el único)":""}`; }).join("\n");
+}
 function marcarSec(id, l){
   const ps = $(`#${id} .ps`); if(!ps) return;
   const k = PER[id]||"", rango = k[0]==="a", f = $("form",ps), m = $(".ps-m",ps), o = l.slice().sort(chron);
@@ -3355,6 +3367,7 @@ function marcarSec(id, l){
   else { f.hidden = true; f.reset(); }
   $(".dcs",ps).hidden = f.hidden;
   $$("[data-dc]",ps).forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dc===k)));
+  const v = $(".vsh",ps); v.hidden = !k || !o.length; v.dataset.share = k ? `${perTit(SECS[id][0], k)} · Rosario Central vs Newell's\n${id==="goleadores" ? golTxt() : resumenTxt(l)}` : "";
   const x = $(".ps-x",ps); x.hidden = !k; x.textContent = hayFiltro() ? "✕ Volver a todo el recorte" : "✕ Volver a toda la historia";
   e.setAttribute("aria-expanded", String(!f.hidden));
   m.classList.remove("mal");
@@ -3375,7 +3388,7 @@ function initSecs(){
       <span class="ps-u"><span>Últimos clásicos:</span>${[5,10,20,50].map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
       <button type="button" class="ps-b" data-pse aria-expanded="false">Entre dos años</button>
       <form novalidate hidden><label class="pz-c"><span>Desde el año</span><input name="d" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label><label class="pz-c"><span>Hasta el año</span><input name="h" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label><button class="pz-go">Ver</button></form>${decBtns()}
-      <div class="ps-r"><div><h3 class="ps-tt"></h3><p class="ps-m" aria-live="polite"></p></div><button type="button" class="ps-x" hidden></button></div></div>`);
+      <div class="ps-r"><div><h3 class="ps-tt"></h3><p class="ps-m" aria-live="polite"></p></div><div class="ps-a"><button type="button" class="vsh" data-share="" hidden>${ICO_SHR}Compartir</button><button type="button" class="ps-x" hidden></button></div></div></div>`);
     const env = document.createElement("div"); env.className = "ps-env"; while(h.nextSibling) env.appendChild(h.nextSibling); h.after(env);
     const ps = $(".ps",env), f = $("form",ps), m = $(".ps-m",ps);
     const poner = k => { PER[id] = k; pintarSec(id); };
@@ -3469,6 +3482,7 @@ const decF = str => { const out=new Set(), lee=c=>{ const [d,n]=c.split("_"); re
 const verLista = R => (R.asc?"fa:":"f:") + R.t + "~" + encF(R.ids);
 function linkDe(btn){
   let ver = "";
+  if(btn.dataset.pzs) return URL_SITIO.split("#")[0] + "#buscar=" + btn.dataset.pzs + (st.of ? "&contar=of" : "");
   if(btn.closest("#shBody") && SH.st.length){
     const v = SH.st[SH.st.length-1];
     if(v.t==="p") ver = "p:"+claveP(DATA[v.id]);
@@ -3495,6 +3509,8 @@ function compartir(txt, link){
 function abrirDesdeLink(){
   const cu = /[#&]contar=([\w.]+)/.exec(location.hash);
   if(cu){ const x = cu[1].split("."); st.of = x.includes("of"); st.era = x.find(k=>k!=="of" && ERAS[k]) || ""; cambio(); }
+  const bq = /[#&]buscar=([\w-]+)/.exec(location.hash);
+  if(bq){ history.replaceState(null, "", location.pathname + location.search); if(perVale(bq[1])) pzAbrir(bq[1]); return; }
   const pp = /[#&]per=(\w+)\.([\w-]+)/.exec(location.hash);
   if(pp && SECS[pp[1]] && perVale(pp[2])){ PER[pp[1]] = pp[2]; pintarSec(pp[1]); }
   const m = /[#&]ver=([^&]+)/.exec(location.hash);
@@ -3787,6 +3803,7 @@ function initBuscador(){
   }));
 }
 /* ── ÚLTIMOS N / ENTRE DOS AÑOS: responde ahí mismo y no cambia nada más de la página ── */
+let pzAbrir = () => {}; // la usa el link compartido: abre la respuesta verde de arriba
 function initPieza(){
   const an = DATA.map(m=>+m.a), A0 = Math.min(...an), A1 = Math.max(...an); let k = "";
   $("#busOut").insertAdjacentHTML("beforebegin", `<div class="pz" id="pz"><div class="pz-2">
@@ -3813,12 +3830,13 @@ function initPieza(){
     const num = (g,cl,q,l) => { const x = porG(ms,g); return `<div class="${cl}${x.length?" tap":""}"${attrL(`${t}: ${q}`,"",x)}><b>${x.length}</b><span>${x.length===1&&g==="E"?"empate":l}</span></div>`; };
     $("#pzR").innerHTML = `<div class="pz-r">${cab}<div class="pz-b"><div class="pz-n">${num("RC","rc-t","ganó Central","ganó Central")}${num("E","emp-t","empates","empates")}${num("NOB","nob-t","ganó Newell's","ganó Newell's")}</div>
       <ul class="pz-d"><li>Goleador de Central: ${gol("RC")}</li><li>Goleador de Newell's: ${gol("NOB")}</li>${(x=>x?`<li>${x===1?"Otro partido quedó":`Otros ${x} partidos quedaron`} sin resultado.</li>`:"")(ms.filter(m=>!conRes(m)).length)}</ul></div>
-      <button type="button" class="pz-go v" data-l="${regL(t,"",ms)}">${ms.length===1?"Ver el partido":`Ver los ${ms.length} partidos`}</button></div>`;
+      <div class="pz-ac"><button type="button" class="pz-go v" data-l="${regL(t,"",ms)}">${ms.length===1?"Ver el partido":`Ver los ${ms.length} partidos`}</button><button type="button" class="vsh" data-share="${esc(`${k[0]==="u"?t:"Clásicos "+t.replace("Año","de").replace("Entre","entre")} · Rosario Central vs Newell's\n${resumenTxt(ms)}`)}" data-pzs="${k}">${ICO_SHR}Compartir</button></div></div>`;
   }
   function elegir(x){
     k = x; E.textContent = ""; pintar();
     const r = $(".pz-r"); if(r && r.getBoundingClientRect().bottom > innerHeight-20) r.scrollIntoView({behavior:RM.matches?"auto":"smooth", block:"start"});
   }
+  pzAbrir = x => { const y = x[0]==="a" ? x.slice(1).split("-") : ["",""]; D.value = y[0]; H.value = y[1]; k = x; E.textContent = ""; pintar(); $("#pz").scrollIntoView({block:"start"}); };
   $("#pz").addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return;
     const n = b.dataset.pzk || b.dataset.dc;
