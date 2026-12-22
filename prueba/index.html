@@ -126,6 +126,7 @@ button{cursor:pointer}
 .cutbar .txt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cutbar .txt b{font-size:16px}
 @media (max-width:600px){.cutbar .txt{white-space:normal;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+.btn[hidden]{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linea-2);background:var(--sup);font-weight:700;font-size:14px;text-decoration:none;color:var(--txt);transition:background .2s,border-color .2s,transform .15s}
 .btn:hover{background:var(--sup-2);border-color:var(--txt-3)}
 .btn:active{transform:scale(.97)}
@@ -983,7 +984,19 @@ html.pn-on .flot{display:none}
 .ps form[hidden]{display:none}
 .ps .pz-c input{height:54px}
 .ps .pz-go{min-height:54px;font-size:18px}
-.ps-m{flex-basis:100%;margin:2px 0 0;font-size:14px;color:var(--txt-2)}
+.ps-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;flex-basis:100%}
+.ps-r:not(:has(.ps-m:not(:empty))){display:none}
+.ps-x{min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--txt-2);background:transparent;color:var(--txt);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.ps-x:hover{background:var(--sup-2);border-color:var(--txt)}
+.ps-x[hidden]{display:none}
+.dcs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
+.dcs[hidden]{display:none}
+.dcs>span{font-size:14px;font-weight:700;color:var(--txt-2);margin-right:4px}
+.dcs button{min-height:44px;padding:4px 11px;border-radius:10px;border:1.5px solid #2B8A56;background:transparent;color:var(--per);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.dcs button:hover{background:#17402A}
+.dcs button[aria-pressed="true"]{background:var(--per);color:var(--per-ink)}
+.pz .dcs{margin-top:16px}
+.ps-m{margin:2px 0 0;font-size:14px;color:var(--txt-2)}
 .ps-m.mal{color:#FFD9A0;font-weight:700}
 .ps-m:empty{display:none}
 @media (max-width:760px){
@@ -993,7 +1006,8 @@ html.pn-on .flot{display:none}
   .ps-u>span{margin-left:0}
   .ps>.ps-b{flex:1 1 0;padding:6px 8px}
   .ps form{order:3;grid-template-columns:1fr 1fr .7fr}
-  .ps-m{order:4}
+  .ps-r{order:4}.ps .dcs{order:3}
+  .dcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}.dcs>span{grid-column:1/-1}.dcs button{padding:4px 0}
 }
 
 /* ───────────── ÉPOCA Y "SEGÚN CÓMO SE CUENTE" ───────────── */
@@ -1392,7 +1406,7 @@ main:focus{outline:none}
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">curiosidad</span></span></p>
     <p class="sec-sub">Cada vez que entrás aparecen otras. También cambian con los filtros.</p>
     <div class="curs" id="curs"></div>
-    <div class="tv-act"><button type="button" class="btn" id="curMas">Ver otras curiosidades</button></div>
+    <div class="tv-act"><button type="button" class="btn" id="curMas">Ver más</button></div>
   </div>
 </section>
 
@@ -1400,7 +1414,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">09</span><h2>Cábalas</h2><button type="button" class="shr sec-shr" data-share="Cábalas del Clásico Rosarino: ¿a quién le conviene cada día, mes o cancha?" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">cábala</span></span></p>
-    <p class="sec-sub">¿A quién le conviene cada día, cada mes o cada cancha? Elegí la cábala y tocá cualquier fila.</p>
+    <p class="sec-sub">¿A quién le conviene cada día, cada mes o cada cancha? Primero, las más marcadas. Elegí la cábala y tocá cualquier fila.</p>
     <div id="cabOut"></div>
   </div>
 </section>
@@ -2701,7 +2715,7 @@ function initCarrera(){
 
 /* ── Curiosidades ── */
 function decTxt(d){ return `${d}–${String(d+9).slice(2)}`; }
-let curSel = null; // índices que se están mostrando
+let curOrd = [], curN = 4, curSel = null; // índices que se están mostrando
 function curiosidadesDe(list){
   const jug = list.filter(m=>m.j && conRes(m));
   const cr = list.slice().sort(chron);
@@ -2790,12 +2804,11 @@ function renderCuriosidades(list, otras){
   const el = $("#curs"), btn = $("#curMas");
   const C = curiosidadesDe(list);
   if(!C.length){ el.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Sin datos</b>No hay partidos jugados en estos partidos.</div>`; if(btn) btn.hidden=true; return; }
-  const N = 8;
-  let idx = mezclar(C.map((_,i)=>i));
-  if(otras && curSel){ const nuevos = idx.filter(i=>!curSel.includes(i)); idx = nuevos.concat(idx.filter(i=>curSel.includes(i))); }
-  curSel = idx.slice(0, N);
+  // arranca con 4, al azar; «Ver más» suma de a 4 sin mover las que ya están
+  if(otras && curOrd.length===C.length) curN += 4; else { curOrd = mezclar(C.map((_,i)=>i)); curN = 4; }
+  curSel = curOrd.slice(0, curN);
   el.innerHTML = curSel.map(i=>{ const c=C[i], g=c.go; const at = !g ? "" : g.p ? attrP(g.p) : g.jug ? attrJ(g.jug) : g.gl ? attrG("Todos los goleadores", g.gl) : attrL(`${c.k}: ${c.v}`, sinTags(c.p), g.ls, g.asc); return `<article class="cur ${c.cls}${at?" tapc":""}"${at}><span class="ck2">${c.k}</span><span class="cv">${c.v}</span><p>${c.p}</p>${SHR(`${c.k}: ${sinTags(c.v)}. ${sinTags(c.p)}`)}${at?GO:""}</article>`; }).join("");
-  if(btn){ btn.hidden = C.length<=N; btn.textContent = `Ver otras curiosidades · hay ${C.length}`; }
+  if(btn){ btn.hidden = curN>=C.length; btn.textContent = `Ver más · ${curSel.length} de ${C.length}`; }
 }
 
 /* ── Tu clásico ── */
@@ -3297,23 +3310,23 @@ function decorarAmbitos(list){
     setL($(".an",tr), `Ámbito: ${am}`, "", ms);
   });
 }
-/* Las 13 secciones que se pueden mirar por período: [palabra, qué "últimos" ofrece, cómo se dibuja].
-   Donde pocos partidos no dicen nada (décadas, cábalas…) no se ofrecen los números chicos. */
+/* Las secciones que se recalculan: [palabra, lleva caja, cómo se dibuja].
+   La caja es siempre igual o no está: Décadas ya va por época, y en Curiosidades y Cábalas pocos partidos no dicen nada. */
 const cuenta = l => usarResumen() ? desdeResumen() : calcular(l);
 const SECS = {
-  balance:     ["Balance de", [5,10,20,50], l=>{ renderBalance(cuenta(l)); decorarBalance(l); }],
-  carrera:     ["La carrera de", [10,20,50], l=>renderCarrera(l)],
-  adn:         ["ADN de", [5,10,20,50], l=>renderAdn(l)],
-  decadas:     ["Décadas de", [50], l=>{ renderDecadas(cuenta(l)); decorarDecadas(l); }],
-  records:     ["Récords de", [5,10,20,50], l=>renderRecords(cuenta(l))],
-  ultima:      ["La última vez en", [20,50], l=>renderUltima(l)],
-  curiosidades:["Curiosidades de", [20,50], l=>renderCuriosidades(l)],
-  cabalas:     ["Cábalas de", [20,50], l=>renderCabalas(l)],
-  decisivos:   ["Goles que valieron en", [10,20,50], l=>renderDecisivos(l)],
-  torneos:     ["Torneos de", [5,10,20,50], l=>renderTorneos(l)],
-  canchas:     ["Canchas de", [5,10,20,50], l=>renderCanchas(l)],
-  ambito:      ["Ámbitos de", [5,10,20,50], l=>{ renderAmbitos(cuenta(l)); decorarAmbitos(l); }],
-  goleadores:  ["Goleadores de", [5,10,20,50], l=>{ renderGoleadores(cuenta(l)); decorarGoleadores(l); }],
+  balance:     ["Balance de", 1, l=>{ renderBalance(cuenta(l)); decorarBalance(l); }],
+  carrera:     ["La carrera de", 1, l=>renderCarrera(l)],
+  adn:         ["ADN de", 1, l=>renderAdn(l)],
+  decadas:     ["Décadas de", 0, l=>{ renderDecadas(cuenta(l)); decorarDecadas(l); }],
+  records:     ["Récords de", 1, l=>renderRecords(cuenta(l))],
+  ultima:      ["La última vez en", 1, l=>renderUltima(l)],
+  curiosidades:["Curiosidades de", 0, l=>renderCuriosidades(l)],
+  cabalas:     ["Cábalas de", 0, l=>renderCabalas(l)],
+  decisivos:   ["Goles que valieron en", 1, l=>renderDecisivos(l)],
+  torneos:     ["Torneos de", 1, l=>renderTorneos(l)],
+  canchas:     ["Canchas de", 1, l=>renderCanchas(l)],
+  ambito:      ["Ámbitos de", 1, l=>{ renderAmbitos(cuenta(l)); decorarAmbitos(l); }],
+  goleadores:  ["Goleadores de", 1, l=>{ renderGoleadores(cuenta(l)); decorarGoleadores(l); }],
 };
 function pintarSec(id, base){ enSec(id, l=>{ SECS[id][2](l); marcarSec(id, l); }, base); }
 function marcarSec(id, l){
@@ -3325,24 +3338,35 @@ function marcarSec(id, l){
   const e = $("[data-pse]",ps); e.setAttribute("aria-pressed", String(rango)); e.textContent = rango ? perTxt(k).replace(/^a/,"A") : "Entre dos años";
   if(rango){ const [a,b] = k.slice(1).split("-"); f.hidden = false; f.d.value = a; f.h.value = b; }
   else { f.hidden = true; f.reset(); }
+  $(".dcs",ps).hidden = f.hidden;
+  $$("[data-dc]",ps).forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dc===k)));
+  const x = $(".ps-x",ps); x.hidden = !k; x.textContent = hayFiltro() ? "✕ Volver a todo el recorte" : "✕ Volver a toda la historia";
   e.setAttribute("aria-expanded", String(!f.hidden));
   m.classList.remove("mal");
   m.textContent = !k ? "" : o.length ? `${plural(o.length,"clásico")}, ${o.length===1?`el ${o[0].fx}`:`del ${o[0].fx} al ${o[o.length-1].fx}`}.` : "No hubo clásicos.";
 }
+/* Botones de década, para no tener que escribir los años */
+function decBtns(visible){
+  const an = DATA.map(m=>+m.a), A0 = Math.min(...an), A1 = Math.max(...an);
+  return `<div class="dcs" role="group" aria-label="O elegí una década"${visible?"":" hidden"}><span>O una década:</span>${decsTodas.filter(d=>d+9>=A0&&d<=A1).map(d=>`<button type="button" data-dc="a${Math.max(d,A0)}-${Math.min(d+9,A1)}" aria-pressed="false" aria-label="Década de ${d}">${d}</button>`).join("")}</div>`;
+}
 function initSecs(){
   const an = DATA.map(m=>+m.a), A0 = Math.min(...an), A1 = Math.max(...an);
-  Object.entries(SECS).forEach(([id,[pal,ns]])=>{
-    const h = $(`#${id} .sec-head`); if(!h) return;
+  Object.entries(SECS).forEach(([id,[pal,caja]])=>{
+    const h = $(`#${id} .sec-head`); if(!h || !caja) return;
     h.insertAdjacentHTML("afterend", `<div class="ps" role="group" aria-label="${pal}: elegí qué clásicos">
       <span class="ps-t">${pal}:</span><button type="button" class="ps-b" data-ps="">Toda la historia</button>
-      <span class="ps-u"><span>Últimos</span>${ns.map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
+      <span class="ps-u"><span>Últimos</span>${[5,10,20,50].map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
       <button type="button" class="ps-b" data-pse aria-expanded="false">Entre dos años</button>
-      <form novalidate hidden><label class="pz-c"><span>Desde el año</span><input name="d" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label><label class="pz-c"><span>Hasta el año</span><input name="h" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label><button class="pz-go">Ver</button></form>
-      <p class="ps-m" aria-live="polite"></p></div>`);
+      <form novalidate hidden><label class="pz-c"><span>Desde el año</span><input name="d" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label><label class="pz-c"><span>Hasta el año</span><input name="h" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label><button class="pz-go">Ver</button></form>${decBtns()}
+      <div class="ps-r"><p class="ps-m" aria-live="polite"></p><button type="button" class="ps-x" hidden></button></div></div>`);
     const ps = h.nextElementSibling, f = $("form",ps), m = $(".ps-m",ps);
     const poner = k => { PER[id] = k; pintarSec(id); };
-    $$("[data-ps]",ps).forEach(b=>b.addEventListener("click",()=>poner(b.dataset.ps)));
-    $("[data-pse]",ps).addEventListener("click",e=>{ f.hidden = !f.hidden; e.currentTarget.setAttribute("aria-expanded", String(!f.hidden)); if(!f.hidden) f.d.focus({preventScroll:true}); });
+    const volver = () => { poner(""); $("[data-ps='']",ps).focus({preventScroll:true}); }, dcs = $(".dcs",ps);
+    $$("[data-ps]",ps).forEach(b=>b.addEventListener("click",()=>poner(b.dataset.ps===PER[id] ? "" : b.dataset.ps)));
+    $$("[data-dc]",ps).forEach(b=>b.addEventListener("click",()=>b.dataset.dc===PER[id] ? volver() : poner(b.dataset.dc)));
+    $(".ps-x",ps).addEventListener("click", volver);
+    $("[data-pse]",ps).addEventListener("click",e=>{ if((PER[id]||"")[0]==="a") return volver(); f.hidden = dcs.hidden = !f.hidden; if(f.hidden && m.classList.contains("mal")){ m.textContent = ""; m.classList.remove("mal"); } e.currentTarget.setAttribute("aria-expanded", String(!f.hidden)); if(!f.hidden) f.d.focus({preventScroll:true}); });
     [f.d,f.h].forEach(i=>i.addEventListener("input",()=>{ i.value = i.value.replace(/\D/g,""); if(i===f.d && i.value.length===4) f.h.focus(); }));
     f.addEventListener("submit",e=>{
       e.preventDefault(); let a = +f.d.value, b = +f.h.value;
@@ -3564,15 +3588,15 @@ function renderUltima(list){
 }
 
 /* ── Tabla agrupada (cábalas, torneos, canchas) ── */
-function tablaGrupo(el, grupos, titulo, limite){
-  const lim = el.dataset.todos==="1" ? grupos.length : (limite||grupos.length);
+function tablaGrupo(el, grupos, titulo, limite, paso){
+  const lim = paso ? Math.min(grupos.length, limite+paso*(+el.dataset.mas||0)) : el.dataset.todos==="1" ? grupos.length : (limite||grupos.length);
   el.innerHTML = `<div class="gt"><div class="gt-r h" aria-hidden="true"><span>${titulo}</span><span class="c" style="font-family:inherit;font-size:inherit">PJ</span><span class="c rc-t" style="font-family:inherit;font-size:inherit">RC</span><span class="c" style="font-family:inherit;font-size:inherit">E</span><span class="c nob-t" style="font-family:inherit;font-size:inherit">NOB</span><span></span></div>
     ${grupos.slice(0,lim).map(g=>{ const r=porG(g.ms,"RC"), e=porG(g.ms,"E"), n=porG(g.ms,"NOB"), t=r.length+e.length+n.length||1;
       return `<div class="gt-r"><span class="n tap"${attrL(g.t,g.sub||"",g.ms,g.asc)}>${esc(g.lab)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</span>
         <span class="c tap"${attrL(g.t,"",g.ms,g.asc)}>${g.ms.length}</span><span class="c rc-t${r.length?" tap":""}"${attrL(`${g.t}: ganó Central`,"",r,g.asc)}>${r.length}</span><span class="c emp-t${e.length?" tap":""}"${attrL(`${g.t}: empates`,"",e,g.asc)}>${e.length}</span><span class="c nob-t${n.length?" tap":""}"${attrL(`${g.t}: ganó Newell's`,"",n,g.asc)}>${n.length}</span>
         <span class="bar" role="img" aria-label="Central ${r.length}, empates ${e.length}, Newell's ${n.length}"><i style="width:${r.length/t*100}%;background:var(--rc-azul)"></i><i style="width:${e.length/t*100}%;background:var(--emp)"></i><i style="width:${n.length/t*100}%;background:var(--nob-rojo)"></i></span></div>`; }).join("")}</div>
-    ${grupos.length>lim?`<div class="gt-more"><button type="button" class="btn" data-todos>Ver los ${grupos.length}</button></div>`:""}`;
-  const b = $("[data-todos]", el), sec = (el.closest("section[id]")||{}).id; if(b) b.addEventListener("click",()=>{ el.dataset.todos="1"; enSec(sec, ()=>tablaGrupo(el, grupos, titulo, limite)); });
+    ${grupos.length>lim?`<div class="gt-more"><button type="button" class="btn" data-todos>${paso ? `Ver más · ${lim} de ${grupos.length}` : `Ver los ${grupos.length}`}</button></div>`:""}`;
+  const b = $("[data-todos]", el), sec = (el.closest("section[id]")||{}).id; if(b) b.addEventListener("click",()=>{ el.dataset.todos="1"; el.dataset.mas = (+el.dataset.mas||0)+1; enSec(sec, ()=>tablaGrupo(el, grupos, titulo, limite, paso)); const o = $("[data-todos]",el); if(o) o.focus({preventScroll:true}); });
 }
 function agrupar(list, keyFn, labFn){
   const mp = new Map();
@@ -3593,9 +3617,9 @@ function renderCabalas(list){
     local:["Quién era local", m=>m.sede==="N"?"N":m.loc, k=>({lab:k==="RC"?"Local Central":k==="NOB"?"Local Newell's":"Neutral", t:k==="RC"?"Clásicos con Central de local":k==="NOB"?"Clásicos con Newell's de local":"Clásicos en cancha neutral"}), (a,b)=>b.ms.length-a.ms.length],
   };
   const [tit, key, lab, ord] = dims[cabDim];
-  const gs = agrupar(jug, key, lab).sort(ord).map(g=>{ const r=porG(g.ms,"RC").length, n=porG(g.ms,"NOB").length; return {...g, sub: r>n?`Cábala canalla · +${r-n}`:n>r?`Cábala leprosa · +${n-r}`:"Pareja"}; });
+  const gs = agrupar(jug, key, lab).sort(ord).map(g=>{ const r=porG(g.ms,"RC").length, n=porG(g.ms,"NOB").length; return {...g, sub: r>n?`Cábala canalla · +${r-n}`:n>r?`Cábala leprosa · +${n-r}`:"Pareja", fza:Math.abs(r-n)}; }).sort((a,b)=>b.fza-a.fza);
   el.innerHTML = `<div class="gt-chips" role="group" aria-label="Elegí la cábala">${Object.entries(dims).map(([k,d])=>`<button type="button" class="chip" data-cab="${k}" aria-pressed="${k===cabDim}">${d[0]}</button>`).join("")}</div><div id="cabT"></div>`;
-  tablaGrupo($("#cabT",el), gs, tit);
+  tablaGrupo($("#cabT",el), gs, tit, 4, 4);
   $$("[data-cab]",el).forEach(b=>b.addEventListener("click",()=>{ cabDim=b.dataset.cab; enSec("cabalas", renderCabalas); }));
 }
 
@@ -3752,10 +3776,11 @@ function initPieza(){
     <div><p class="pz-t">Ver los clásicos entre dos años</p><form id="pzF" novalidate>
       <label class="pz-c"><span>Desde el año</span><input id="pzD" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label>
       <label class="pz-c"><span>Hasta el año</span><input id="pzH" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label>
-      <button class="pz-go">Ver</button></form><p class="pz-e" id="pzE" role="alert"></p></div></div><div id="pzR"></div></div>`);
+      <button class="pz-go">Ver</button></form><p class="pz-e" id="pzE" role="alert"></p></div></div>${decBtns(true)}<div id="pzR"></div></div>`);
   const D = $("#pzD"), H = $("#pzH"), E = $("#pzE");
   function pintar(){
     $$("[data-pzk]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pzk===k)));
+    $$("#pz [data-dc]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dc===k)));
     if(!k){ $("#pzR").innerHTML = ""; return; }
     const ms = perDe(DATA.filter(m=>!st.of||m.am!=="Amistoso"), k), t = (k[0]==="u" ? "Los "+perTxt(k) : k.slice(1,5)===k.slice(6) ? "Año "+k.slice(6) : `Entre ${k.slice(1,5)} y ${k.slice(6)}`)+(st.of?" (oficiales)":""), jg = ms.filter(m=>m.j);
     const cab = `<div class="pz-h"><h3>${t}</h3><button type="button" class="pz-x" data-pzx>Cerrar ✕</button></div>`;
@@ -3778,7 +3803,8 @@ function initPieza(){
   }
   $("#pz").addEventListener("click", e=>{
     const b = e.target.closest("button"); if(!b) return;
-    if("pzk" in b.dataset){ D.value = H.value = ""; elegir(b.dataset.pzk); }
+    const n = b.dataset.pzk || b.dataset.dc;
+    if(n){ D.value = H.value = ""; elegir(n===k ? "" : n); }
     else if("pzx" in b.dataset){ D.value = H.value = ""; elegir(""); $("#pz").scrollIntoView({block:"nearest"}); }
   });
   [D,H].forEach(i=>i.addEventListener("input",()=>{ i.value = i.value.replace(/\D/g,""); E.textContent = ""; if(i===D && i.value.length===4) H.focus(); }));
