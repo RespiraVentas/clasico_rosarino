@@ -126,6 +126,7 @@ button{cursor:pointer}
 .cutbar .dot{width:10px;height:10px;border-radius:50%;background:var(--rc-amarillo);box-shadow:14px 0 0 var(--nob-rojo);margin-right:18px;flex:none}
 .cutbar .txt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cutbar .txt b{font-size:16px}
+@media (max-width:600px){.cutbar .txt{white-space:normal;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linea-2);background:var(--sup);font-weight:700;font-size:14px;text-decoration:none;color:var(--txt);transition:background .2s,border-color .2s,transform .15s}
 .btn:hover{background:var(--sup-2);border-color:var(--txt-3)}
 .btn:active{transform:scale(.97)}
@@ -419,7 +420,7 @@ table.amb .pj{font-family:var(--f-display);font-weight:400;font-size:26px}
 .mini .x{background:repeating-linear-gradient(45deg,var(--linea-2) 0 3px,transparent 3px 6px)}
 td.cm{width:30%}
 
-footer{margin-top:64px;border-top:1px solid var(--linea);padding:28px 0 48px;color:var(--txt-3);font-size:13px}
+footer{margin-top:64px;border-top:1px solid var(--linea);padding:28px 0 calc(120px + env(safe-area-inset-bottom));color:var(--txt-3);font-size:13px}
 /* ───────────── CONTACTO ───────────── */
 #contacto{padding:8px 0 0}
 .ct-box{background:var(--sup);border-radius:var(--r);padding:22px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
@@ -1930,7 +1931,9 @@ const DATA = PARTIDOS.map((m,idx)=>{
   o.rc = +m.rc||0; o.nob = +m.nob||0;
   o.j = m.j!==false;
   const nombres = o.grc.concat(o.gnob).map(g=>g.j).join(" ");
-  o._s = norm([m.c,m.i,m.e,(m.e==="Central"||m.e==="Newell's")?"cancha de "+m.e:"",m.a,m.fx,m.f,m.am,m.n,m.r,nombres].join(" "));
+  { const [y,me,d] = String(m.f).split("-"); o._fs = `${d}/${me}/${y} ${+d}/${+me}/${y}`; }
+  o._r = o.j ? [`${o.rc}-${o.nob}`, `${o.nob}-${o.rc}`] : [];
+  o._s = norm([m.c,m.i,m.e,(m.e==="Central"||m.e==="Newell's")?"cancha de "+m.e:"",m.a,m.fx,o._fs,m.am,m.n,nombres].join(" "));
   return o;
 });
 const COMPLETO = !RESUMEN || DATA.length >= RESUMEN.pj;
@@ -1940,8 +1943,17 @@ const st = { ids:null, idsT:"", anio:"", era:"", q:"", of:false, am:"", c:"", de
 const hayFiltro = ()=> !!(st.ids || st.era || st.anio || st.q || st.of || st.am || st.c || st.dec || st.loc.size || st.res.size);
 const usarResumen = ()=> !COMPLETO && !hayFiltro();
 
+/* Cada palabra tiene que estar en el partido. "2-0" busca ese resultado exacto (no pedazos de fechas).
+   Los nombres de los clubes no filtran, porque los dos están en todos los partidos; salvo que se pida una cancha. */
+const CLUBES = new Set(["central","newells","newell","nob","canalla","lepra","leproso","clasico","clasicos","vs","contra","-"]);
+function palabras(txt){
+  const n = norm(txt).trim().replace(/(\d)\s*-\s*(\d)/g,"$1-$2"), w = n.split(/\s+/).filter(Boolean);
+  if(/cancha|estadio|central cordoba/.test(n)) return w;
+  return n.replace(/newells old boys|rosario central|clasico rosarino/g," ").split(/\s+/).filter(x=>x && !CLUBES.has(x));
+}
+const tiene = (m,w)=> /^\d{1,2}-\d{1,2}$/.test(w) ? m._r.includes(w) : m._s.includes(w);
 function filtrar(){
-  const q = norm(st.q).trim().split(/\s+/).filter(Boolean);
+  const q = palabras(st.q);
   return DATA.filter(m=>{
     if(st.ids && !st.ids.has(m._id)) return false;
     if(st.anio && String(m.a)!==st.anio) return false;
@@ -1955,7 +1967,7 @@ function filtrar(){
       if(!st.loc.has(k)) return false;
     }
     if(st.res.size && !st.res.has(m.g)) return false;
-    for(const w of q){ if(!m._s.includes(w)) return false; }
+    for(const w of q){ if(!tiene(m,w)) return false; }
     return true;
   });
 }
@@ -1963,7 +1975,7 @@ function filtrar(){
 /* ── Cálculos ── */
 const chron = (a,b)=> a.f<b.f?-1:a.f>b.f?1:0;
 function localDe(m){ return m.loc==="RC" ? {ln:"Central",vn:"Newell's",lg:m.rc,vg:m.nob,lk:"rc",vk:"nob"} : {ln:"Newell's",vn:"Central",lg:m.nob,vg:m.rc,lk:"nob",vk:"rc"}; }
-function etiqueta(m){ const L=localDe(m); return `${L.ln} ${L.lg}–${L.vg} ${L.vn}`; }
+function etiqueta(m){ const L=localDe(m); return m.j ? `${L.ln} ${L.lg}–${L.vg} ${L.vn}` : `${L.ln} – ${L.vn} (no se jugó)`; }
 function mesAnio(m){ const p=String(m.f).split("-"); const mi=+p[1]-1; return (MESES[mi]?MESES[mi]+" de ":"")+p[0]; }
 
 function calcular(list){
@@ -2051,19 +2063,25 @@ function records(list, s){
   };
   goleada("RC"); goleada("NOB");
   const mg = mejor(jug, m=>[m.rc+m.nob]);
-  if(mg && (mg.rc+mg.nob)>0) out.push({t:"neu",k:"Partido con más goles",v:String(mg.rc+mg.nob),u:"goles",d:`${etiqueta(mg)} · ${mg.fx}`,p:mg});
+  const igualG = mg ? jug.filter(m=>m!==mg && m.rc+m.nob===mg.rc+mg.nob) : [];
+  if(mg && (mg.rc+mg.nob)>0) out.push({t:"neu",k:"Partido con más goles",v:String(mg.rc+mg.nob),u:"goles",d:`${etiqueta(mg)} · ${mg.fx}${igualG.length?` · Igualado con ${igualG.map(m=>m.fx).join(", ")}`:""}`,p:mg});
   const dec = jug.filter(m=>m.g==="RC"||m.g==="NOB"||m.g==="E");
   if(!rompe){
     const w = mejorRacha(dec,(m,c)=>m.g===c);
     if(w){
       const a1=dec[w.s].a, a2=dec[w.e].a, vig = (!filtro||soloOf) && w.e===dec.length-1 && w.n>1;
-      const ig = w.n>1 ? otrasRachas(dec, m=>m.g===w.club, w.n, w.s) : [];
-      out.push({t:w.club==="RC"?"rc":"nob",k:"Racha ganadora más larga"+sfx,v:String(w.n),u:w.n===1?"clásico ganado":"clásicos seguidos",d:`${NOM[w.club]} · ${a1===a2?a1:a1+" a "+a2}${ig.length?` · Igualada con ${ig.join(", ")}`:""}`,flag:vig?"Vigente":"",ls:dec.slice(w.s,w.e+1),asc:true});
+      const otro = w.club==="RC"?"NOB":"RC", oR = racha(dec, m=>m.g===otro);
+      const ig = w.n>1 ? otrasRachas(dec, m=>m.g===w.club, w.n, w.s).concat(oR && oR.n===w.n ? otrasRachas(dec, m=>m.g===otro, w.n, -1).map(x=>`${NOM[otro]} ${x}`) : []) : [];
+      const cj = cr.filter(conRes), rJ = c => (racha(cj, m=>m.g===c)||{n:0}).n, mios = rJ(w.club), otros = rJ(otro);
+      const notaSJ = mios>w.n || otros>w.n ? ` · Sumando los ganados sin jugarse: ${NOM[w.club]} ${mios}${otros>=w.n?`, ${NOM[otro]} ${otros}`:""}` : "";
+      out.push({t:w.club==="RC"?"rc":"nob",k:"Racha ganadora más larga"+sfx,v:String(w.n),u:w.n===1?"clásico ganado":"clásicos seguidos",d:`${NOM[w.club]} · ${a1===a2?a1:a1+" a "+a2}${ig.length?` · Igualada con ${ig.join(", ")}`:""}${notaSJ}`,flag:vig?"Vigente":"",ls:dec.slice(w.s,w.e+1),asc:true});
     }
     const u = mejorRacha(dec,(m,c)=>m.g===c||m.g==="E");
     if(u){
       const vig = (!filtro||soloOf) && u.e===dec.length-1 && u.n>1;
-      out.push({t:u.club==="RC"?"rc":"nob",k:"Invicto más largo"+sfx,v:String(u.n),u:"clásicos sin perder",d:`${NOM[u.club]} · desde ${mesAnio(dec[u.s])}${vig?"":" hasta "+dec[u.e].a}`,flag:vig?"Vigente":"",ls:dec.slice(u.s,u.e+1),asc:true});
+      const inv = c => m => m.g===c||m.g==="E", otroI = u.club==="RC"?"NOB":"RC", oI = racha(dec, inv(otroI));
+      const igI = u.n>1 ? otrasRachas(dec, inv(u.club), u.n, u.s).concat(oI && oI.n===u.n ? otrasRachas(dec, inv(otroI), u.n, -1).map(x=>`${NOM[otroI]} ${x}`) : []) : [];
+      out.push({t:u.club==="RC"?"rc":"nob",k:"Invicto más largo"+sfx,v:String(u.n),u:"clásicos sin perder",d:`${NOM[u.club]} · desde ${mesAnio(dec[u.s])}${vig?"":" hasta "+dec[u.e].a}${igI.length?` · Igualado con ${igI.join(", ")}`:""}`,flag:vig?"Vigente":"",ls:dec.slice(u.s,u.e+1),asc:true});
     }
   }
   const ult = cr[cr.length-1];
@@ -2094,7 +2112,8 @@ function num(el, to, f=fmt){
   const from = +el.dataset.v || 0; el.dataset.v = to;
   if(RM.matches || from===to){ el.textContent = f(to); return; }
   const t0 = performance.now(), D = 650;
-  const step = t=>{ const k=Math.min(1,(t-t0)/D), e=1-Math.pow(1-k,3); el.textContent=f(Math.round(from+(to-from)*e)); if(k<1) requestAnimationFrame(step); };
+  setTimeout(()=>{ if(+el.dataset.v===to) el.textContent = f(to); }, D+60);
+  const step = t=>{ if(+el.dataset.v!==to) return; const k=Math.max(0,Math.min(1,(t-t0)/D)), e=1-Math.pow(1-k,3); el.textContent=f(Math.round(from+(to-from)*e)); if(k<1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
@@ -2108,10 +2127,14 @@ const decsTodas = (()=>{
 
 /* ── Render: hero + balance ── */
 function pct(x,t){ return t ? Math.round(x/t*100) : 0; }
+const listaPortada = ()=> DATA.filter(m=>(!st.of || m.am!=="Amistoso") && (!st.era || ERAS[st.era].fn(m)));
+function renderPortada(){
+  const l = listaPortada(), n = g => l.filter(m=>m.g===g).length, e = n("E");
+  num($("#hRc"), n("RC")); num($("#hNob"), n("NOB"));
+  $("#hE").textContent = `${fmt(e)} empate${e===1?"":"s"}`;
+  num($("#hTot"), l.length);
+}
 function renderBalance(s){
-  num($("#hRc"), s.rc); num($("#hNob"), s.nob);
-  $("#hE").textContent = `${fmt(s.e)} empate${s.e===1?"":"s"}`;
-  num($("#hTot"), s.pj);
   num($("#bTot"), s.pj);
   const extra = s.sin ? ` · ${fmt(s.sin)} sin jugar${s.sinDet?` (${s.sinDet})`:""}` : "";
   const sinRes = s.pj - s.rc - s.e - s.nob;
@@ -2365,7 +2388,7 @@ function render(anim=true){
   const list = filtrar();
   const s = usarResumen() ? desdeResumen() : calcular(list);
   const f = hayFiltro();
-  renderBalance(s); renderCarrera(list); renderDecadas(s); renderRecords(s); renderCuriosidades(list); renderGoleadores(s); renderAmbitos(s);
+  renderPortada(); renderBalance(s); renderCarrera(list); renderDecadas(s); renderRecords(s); renderCuriosidades(list); renderGoleadores(s); renderAmbitos(s);
   marcarOficiales();
   renderTabla(list, anim);
   // contador
@@ -2374,7 +2397,7 @@ function render(anim=true){
   // etiquetas de recorte
   $$("[data-cut]").forEach(t=>{ t.textContent = f ? `Recorte: ${fmt(list.length)} partido${list.length===1?"":"s"}` : "Historial completo"; t.classList.toggle("on",f); });
   $("#cutbar").classList.toggle("on", f);
-  $("#cutTxt").innerHTML = f ? `<b>${fmt(list.length)}</b> de ${fmt(DATA.length)} clásicos · ${esc(descFiltro())}` : "";
+  $("#cutTxt").innerHTML = f ? `<b>${fmt(list.length)}</b> · ${esc(descFiltro())} · de ${fmt(DATA.length)} clásicos` : "";
   // aviso de datos incompletos
   const nt = $("#notice");
   if(!COMPLETO){
@@ -2577,21 +2600,22 @@ function curiosidadesDe(list){
   const cc = jug.filter(m=>m.rc===0&&m.nob===0).length;
   card("Sin goles", fmt(cc), `${cc===1?"clásico terminó":"clásicos terminaron"} <b>0–0</b>: el ${pct(cc,jug.length)}% de los jugados.`, {ls: jug.filter(m=>m.rc===0&&m.nob===0)});
   // mes
-  const ms = new Array(12).fill(0); for(const m of list){ const p=String(m.f).split("-"); if(p[1]) ms[+p[1]-1]++; }
+  const ms = new Array(12).fill(0); const conR = list.filter(conRes); for(const m of conR){ const p=String(m.f).split("-"); if(p[1]) ms[+p[1]-1]++; }
   const mi = ms.indexOf(Math.max(...ms));
-  card("El mes del clásico", MESES[mi], `Es el mes con más clásicos: <b>${ms[mi]}</b>. El que menos tiene es ${MESES[ms.indexOf(Math.min(...ms))]}.`, {ls: list.filter(m=>+String(m.f).split("-")[1]===mi+1)});
+  card("El mes del clásico", MESES[mi], `Es el mes con más clásicos: <b>${ms[mi]}</b>. El que menos tiene es ${MESES[ms.indexOf(Math.min(...ms))]}.`, {ls: conR.filter(m=>+String(m.f).split("-")[1]===mi+1)});
   // día de la semana
-  const ds = new Array(7).fill(0); for(const m of list){ const p=String(m.f).split("-").map(Number); if(p.length===3) ds[new Date(p[0],p[1]-1,p[2]).getDay()]++; }
+  const ds = new Array(7).fill(0); for(const m of conR){ const p=String(m.f).split("-").map(Number); if(p.length===3) ds[new Date(p[0],p[1]-1,p[2]).getDay()]++; }
   const di = ds.indexOf(Math.max(...ds));
-  card("El día preferido", DIAS[di], `<b>${pct(ds[di],list.length)}%</b> de los clásicos se jugaron un ${DIAS[di]} (${ds[di]} de ${list.length}).`, {ls: list.filter(m=>{ const p=String(m.f).split("-").map(Number); return new Date(p[0],p[1]-1,p[2]).getDay()===di; })});
+  card("El día preferido", DIAS[di], `<b>${pct(ds[di],conR.length)}%</b> de los clásicos se jugaron un ${DIAS[di]} (${ds[di]} de ${conR.length}).`, {ls: conR.filter(m=>{ const p=String(m.f).split("-").map(Number); return new Date(p[0],p[1]-1,p[2]).getDay()===di; })});
   // en su cancha
   const enCasa = club => { const ps = jug.filter(m=>m.sede===club); return {n:ps.length, g:ps.filter(m=>m.g===club).length, p:ps.filter(m=>m.g===(club==="RC"?"NOB":"RC")).length}; };
   const cRC = enCasa("RC"), cNOB = enCasa("NOB");
   if(cRC.n) card("Central en su cancha", `${pct(cRC.g,cRC.n)}%`, `Ganó <b>${cRC.g} de ${cRC.n}</b> clásicos en cancha de Central y perdió ${cRC.p}.`, "c-rc", {ls: jug.filter(m=>m.sede==="RC")});
   if(cNOB.n) card("Newell's en su cancha", `${pct(cNOB.g,cNOB.n)}%`, `Ganó <b>${cNOB.g} de ${cNOB.n}</b> clásicos en cancha de Newell's y perdió ${cNOB.p}.`, "c-nob", {ls: jug.filter(m=>m.sede==="NOB")});
   // visitante
-  const visG = jug.filter(m=>m.g!=="E" && m.g!==m.loc).length;
-  card("Ganar de visitante", `${pct(visG,jug.length)}%`, `El visitante ganó <b>${visG} de ${jug.length}</b> clásicos jugados.`, {ls: jug.filter(m=>m.g!=="E" && m.g!==m.loc)});
+  const visG = jug.filter(m=>m.sede!=="N" && m.g!=="E" && m.g!==m.loc).length;
+  const noN = jug.filter(m=>m.sede!=="N").length;
+  if(noN) card("Ganar de visitante", `${pct(visG,noN)}%`, `El visitante ganó <b>${visG} de ${noN}</b> clásicos jugados, sin contar canchas neutrales.`, {ls: jug.filter(m=>m.sede!=="N" && m.g!=="E" && m.g!==m.loc)});
   // más goles de un jugador en un partido
   let best=null, iguales=0;
   for(const m of jug) for(const {g,club} of goles(m)){ if(g.ag||!g.j) continue; const c=+g.c||1; if(!best||c>best.c){ best={c,j:g.j,club,m}; iguales=0; } else if(c===best.c) iguales++; }
@@ -2676,15 +2700,15 @@ function renderTuClasico(){
     C.push(`<div class="tc-card wide"><span class="tc-k tap"${attrL(`Todos los clásicos desde el ${fx}`,"",desde,true)}>Desde el ${fx} se jugaron ${plural(t,"clásico")} ›</span><span class="tc-big">${ver}</span>
       <div class="tc-kp"><div class="tap"${attrL(`Desde el ${fx}: ganó Central`,"",desde.filter(m=>m.g==="RC"))}><b class="rc-t">${s.rc}</b><span>Ganó Central</span></div><div class="tap"${attrL(`Desde el ${fx}: empates`,"",desde.filter(m=>m.g==="E"))}><b class="emp-t">${s.e}</b><span>Empates</span></div><div class="tap"${attrL(`Desde el ${fx}: ganó Newell's`,"",desde.filter(m=>m.g==="NOB"))}><b class="nob-t">${s.nob}</b><span>Ganó Newell's</span></div></div>
       ${SHR(`Desde el ${fx} se jugaron ${t} clásicos: Central ${s.rc}, empates ${s.e}, Newell's ${s.nob}.`)}<div class="tc-bar" role="img" aria-label="Central ${s.rc}, empates ${s.e}, Newell's ${s.nob}"><i style="flex-grow:${s.rc};background:var(--rc-azul)"></i><i style="flex-grow:${s.e};background:var(--emp)"></i><i style="flex-grow:${s.nob};background:var(--nob-rojo)"></i></div></div>`);
-    const p = desde[0];
-    C.push(`<div class="tc-card tapc"${attrP(p)}>${GO}<span class="tc-k">Tu primer clásico</span><span class="tc-big">${esc(etiqueta(p))}</span><p>${esc(p.fx)} · ${esc(p.c)}${p.pen?` · penales ${esc(p.pen)}`:""}</p></div>`);
+    const p = desde.find(m=>m.j);
+    if(p) C.push(`<div class="tc-card tapc"${attrP(p)}>${GO}<span class="tc-k">Tu primer clásico</span><span class="tc-big">${esc(etiqueta(p))}</span><p>${esc(p.fx)} · ${esc(p.c)}${p.pen?` · penales ${esc(p.pen)}`:""}</p></div>`);
     const gol = club => { const sc = club==="RC"?m=>[m.rc-m.nob,m.rc]:m=>[m.nob-m.rc,m.nob]; return mejor(desde.filter(m=>m.j&&m.g===club), sc); };
     const gr = gol("RC"), gn = gol("NOB");
     C.push(`<div class="tc-card"><span class="tc-k">Las mayores goleadas que viviste</span><ul class="tc-list">
       <li${gr?attrP(gr)+' class="tap"':""}><b class="rc-t">Central:</b> ${gr?`${esc(etiqueta(gr))} · ${fechaCorta(gr)}`:"ninguna victoria todavía"}</li>
       <li${gn?attrP(gn)+' class="tap"':""}><b class="nob-t">Newell's:</b> ${gn?`${esc(etiqueta(gn))} · ${fechaCorta(gn)}`:"ninguna victoria todavía"}</li></ul></div>`);
   }
-  const a = antes[antes.length-1];
+  const a = antes.filter(m=>m.j).pop();
   if(a) C.push(`<div class="tc-card tapc"${attrP(a)}>${GO}<span class="tc-k">El último antes de que nacieras</span><span class="tc-big">${esc(etiqueta(a))}</span><p>${esc(a.fx)} · ${esc(a.c)}</p></div>`);
   C.push(`<div class="tc-card"><span class="tc-k">Clásicos en tu cumpleaños (${+dd} de ${MESES[+mm-1]})</span>${cumple.length
     ? `<ul class="tc-list">${cumple.map(m=>`<li class="tap"${attrP(m)}><b>${m.a}</b> · ${esc(etiqueta(m))}</li>`).join("")}</ul>`
@@ -2718,7 +2742,7 @@ function abrirFicha(k){
   const r = {g:0,e:0,p:0}; for(const x of ps){ if(x.m.g===o.club) r.g++; else if(x.m.g==="E") r.e++; else if(x.m.g===rival) r.p++; }
   const anios = ps[0].m.a===ps[ps.length-1].m.a ? String(ps[0].m.a) : `${ps[0].m.a}–${ps[ps.length-1].m.a}`;
   const maxP = Math.max(...ps.map(x=>x.c));
-  const pos = JUG_L.filter(x=>x.club===o.club).findIndex(x=>x.k===k)+1;
+  const pos = JUG_L.filter(x=>x.club===o.club && x.goles>o.goles).length+1;
   const d = $("#ficha");
   d.innerHTML = `<div class="fi-h ${o.club==="RC"?"rc":"nob"}"><span class="fi-club">${o.club==="RC"?"Rosario Central":"Newell's Old Boys"} · N.º ${pos} en goles</span><h3 id="fiT">${esc(o.j)}</h3><button type="button" class="fi-x" aria-label="Cerrar">✕</button></div>
     <div class="fi-b">
@@ -2826,7 +2850,7 @@ const TRIV = (()=>{
     quienDec(){
       const ds = [...new Set(DATA.map(m=>m._dec))]; const d = pick(ds);
       const s={rc:0,nob:0}; for(const m of DATA) if(m._dec===d){ if(m.g==="RC") s.rc++; else if(m.g==="NOB") s.nob++; }
-      return {q:`¿Quién ganó más clásicos en la década del ${d}?`, ops:["Central","Igualados","Newell's"], ok:s.rc>s.nob?0:s.rc===s.nob?1:2, fijo:true, exp:`Central ganó ${s.rc} y Newell's ${s.nob}.`};
+      return {q:`¿Quién ganó más clásicos en la década de ${d}?`, ops:["Central","Igualados","Newell's"], ok:s.rc>s.nob?0:s.rc===s.nob?1:2, fijo:true, exp:`Central ganó ${s.rc} y Newell's ${s.nob}.`};
     },
     primero(){
       const m = DATA.slice().sort(chron)[0];
@@ -2998,7 +3022,7 @@ function vistaPartido(v){
   const mismoDia = DATA.filter(x=>x.f.slice(5)===m.f.slice(5));
   const mismoRes = DATA.filter(x=>x.j && m.j && Math.max(x.rc,x.nob)===Math.max(m.rc,m.nob) && Math.min(x.rc,x.nob)===Math.min(m.rc,m.nob));
   const dd = (t,val,ms,asc)=> `<div><dt>${t}</dt><dd>${ms && ms.length>1 ? `<button type="button" class="tlink"${attrL(`${t}: ${val}`, "", ms, asc)}>${esc(val)}</button>` : esc(val)}</dd></div>`;
-  const titulo = `${L.ln} ${L.lg}–${L.vg} ${L.vn}`;
+  const titulo = etiqueta(m);
   const html = `<div class="pa-h g-${m.g}"><div class="k">${esc(m.fx)}</div>
       <h3 id="shT" tabindex="-1" class="sr">${esc(titulo)}</h3>
       <div class="pa-sc" aria-hidden="true"><span class="eq ${L.lk}-t">${L.ln}</span><span class="nums">${m.j?`${L.lg}–${L.vg}`:"—"}</span><span class="eq ${L.vk}-t">${L.vn}</span></div>
@@ -3069,7 +3093,7 @@ function vistaJugador(v){
   const r = {g:0,e:0,p:0}; for(const x of ps){ if(x.m.g===o.club) r.g++; else if(x.m.g==="E") r.e++; else if(x.m.g===rival) r.p++; }
   const anios = ps[0].m.a===ps[ps.length-1].m.a ? String(ps[0].m.a) : `${ps[0].m.a}–${ps[ps.length-1].m.a}`;
   const maxP = Math.max(...ps.map(x=>x.c));
-  const pos = JUG_L.filter(x=>x.club===o.club).findIndex(x=>x.k===v.k)+1;
+  const pos = JUG_L.filter(x=>x.club===o.club && x.goles>o.goles).length+1;
   const ms = ps.map(x=>x.m);
   const html = `<div class="fi-h ${o.club==="RC"?"rc":"nob"}"><span class="fi-club">${o.club==="RC"?"Rosario Central":"Newell's Old Boys"} · N.º ${pos} en goles</span><h3 id="shT" tabindex="-1">${esc(o.j)}</h3></div>
     <div class="fi-b">
@@ -3110,9 +3134,10 @@ document.addEventListener("keydown", e=>{
 function decorar(){
   const list = filtrar();
   const rc = porG(list,"RC"), nob = porG(list,"NOB"), e = porG(list,"E");
-  setL($("#hRc"), "Clásicos que ganó Central", "", rc);
-  setL($("#hNob"), "Clásicos que ganó Newell's", "", nob);
-  setL($("#hE"), "Clásicos empatados", "", e);
+  const lp = listaPortada();
+  setL($("#hRc"), "Clásicos que ganó Central", "", porG(lp,"RC"));
+  setL($("#hNob"), "Clásicos que ganó Newell's", "", porG(lp,"NOB"));
+  setL($("#hE"), "Clásicos empatados", "", porG(lp,"E"));
   setL($(".bal-total"), "Todos los clásicos", st.ids?st.idsT:"", list);
   setL($(".kpi-rc"), "Clásicos que ganó Central", "", rc);
   setL($(".kpi-e"), "Clásicos empatados", "", e);
@@ -3209,14 +3234,22 @@ const SHR = (txt, solo) => `<button type="button" class="shr${solo?" solo":""}" 
 const enc36 = ids => { const v=[...new Set(ids)].sort((a,b)=>a-b), out=[]; for(let i=0;i<v.length;){ let j=i; while(j+1<v.length && v[j+1]===v[j]+1) j++; out.push(j>i ? v[i].toString(36)+"-"+v[j].toString(36) : v[i].toString(36)); i=j+1; } return out.join("."); };
 const dec36 = str => String(str||"").split(".").flatMap(p=>{ const [a,b]=p.split("-").map(x=>parseInt(x,36)); if(isNaN(a)) return []; if(b==null||isNaN(b)) return [a]; const r=[]; for(let k=a;k<=b && r.length<3000;k++) r.push(k); return r; }).filter(i=>DATA[i]);
 const claveP = m => { const ms = DATA.filter(x=>x.f===m.f); return m.f + (ms.length>1 ? "."+(ms.indexOf(m)+1) : ""); };
-const verLista = R => (R.asc?"la:":"l:") + R.t + "~" + enc36(R.ids);
+const DIA0 = Date.UTC(1890,0,1), diaN = m => Math.round((Date.parse(m.f+"T00:00:00Z")-DIA0)/864e5);
+const claveD = i => { const ms = DATA.filter(x=>x.f===DATA[i].f); return diaN(DATA[i]).toString(36) + (ms.length>1 ? "_"+(ms.indexOf(DATA[i])+1) : ""); };
+const encF = ids => { const v=[...new Set(ids)].sort((a,b)=>a-b), out=[]; for(let i=0;i<v.length;){ let j=i; while(j+1<v.length && v[j+1]===v[j]+1) j++; out.push(j>i ? claveD(v[i])+"-"+claveD(v[j]) : claveD(v[i])); i=j+1; } return out.join("."); };
+const decF = str => { const out=new Set(), lee=c=>{ const [d,n]=c.split("_"); return {d:parseInt(d,36), n:+n||0}; };
+  const orden = m => { const ms = DATA.filter(x=>x.f===m.f); return ms.indexOf(m)+1; };
+  for(const p of String(str||"").split(".")){ if(!p) continue; const [a,b]=p.split("-").map(lee), z=b||a; if(isNaN(a.d)||isNaN(z.d)) continue;
+    for(const m of DATA){ const d=diaN(m); if(d<a.d||d>z.d) continue; if(d===a.d && a.n && orden(m)<a.n) continue; if(d===z.d && z.n && orden(m)>z.n) continue; out.add(m._id); } }
+  return [...out].sort((x,y)=>x-y); };
+const verLista = R => (R.asc?"fa:":"f:") + R.t + "~" + encF(R.ids);
 function linkDe(btn){
   let ver = "";
   if(btn.closest("#shBody") && SH.st.length){
     const v = SH.st[SH.st.length-1];
     if(v.t==="p") ver = "p:"+claveP(DATA[v.id]);
     else if(v.t==="j") ver = "j:"+v.k;
-    else if(v.t==="l"||v.t==="g"){ const R=REG.get(v.k); if(R) ver = v.t==="g" ? "g:"+(v.club||"RC")+"~"+enc36(R.ids) : verLista(R); }
+    else if(v.t==="l"||v.t==="g"){ const R=REG.get(v.k); if(R) ver = v.t==="g" ? "fg:"+(v.club||"RC")+"~"+encF(R.ids) : verLista(R); }
   } else {
     const c = btn.closest("[data-l],[data-p],[data-jug],[data-gl]");
     if(c && c.dataset.p) ver = "p:"+claveP(DATA[+c.dataset.p]);
@@ -3224,7 +3257,9 @@ function linkDe(btn){
     else if(c && c.dataset.l){ const R=REG.get(c.dataset.l); if(R) ver = verLista(R); }
     else { const sc = btn.closest("[data-sec],section[id]"); if(sc) ver = "s:"+(sc.dataset.sec||sc.id); }
   }
-  return URL_SITIO.split("#")[0] + (ver ? "#ver="+encodeURIComponent(ver) : "");
+  const contar = !ver || ver.startsWith("s:") ? [st.of?"of":"", st.era].filter(Boolean).join(".") : "";
+  const h = [ver?"ver="+encodeURIComponent(ver):"", contar?"contar="+contar:""].filter(Boolean).join("&");
+  return URL_SITIO.split("#")[0] + (h ? "#"+h : "");
 }
 function compartir(txt, link){
   const t = `${txt}\n\n${link||URL_SITIO}`;
@@ -3233,27 +3268,34 @@ function compartir(txt, link){
   else window.open("https://wa.me/?text="+encodeURIComponent(t), "_blank", "noopener");
 }
 function abrirDesdeLink(){
-  const m = /[#&]ver=([^&]+)/.exec(location.hash); if(!m) return;
+  const cu = /[#&]contar=([\w.]+)/.exec(location.hash);
+  if(cu){ const x = cu[1].split("."); st.of = x.includes("of"); st.era = x.find(k=>k!=="of" && ERAS[k]) || ""; cambio(); }
+  const m = /[#&]ver=([^&]+)/.exec(location.hash);
+  if(!m){ if(cu) history.replaceState(null, "", location.pathname + location.search); return; }
   let ver = ""; try{ ver = decodeURIComponent(m[1]); }catch(e){ return; }
   history.replaceState(null, "", location.pathname + location.search);
   const tipo = ver.slice(0, ver.indexOf(":")), val = ver.slice(ver.indexOf(":")+1);
+  const antes = SH.st.length;
   if(tipo==="p"){ const [f,n] = val.split("."); const ms = DATA.filter(x=>x.f===f); const x = ms[(+n||1)-1]; if(x) shAbrir({t:"p", id:x._id}); }
   else if(tipo==="j"){ if(JUG.has(val)) shAbrir({t:"j", k:val}); }
-  else if(tipo==="l"||tipo==="la"){ const i=val.lastIndexOf("~"); const ms = dec36(val.slice(i+1)).map(k=>DATA[k]); if(ms.length) shAbrir({t:"l", k:regL(val.slice(0,i)||"Clásicos", "", ms, tipo==="la")}); }
-  else if(tipo==="g"){ const i=val.indexOf("~"); const ms = dec36(val.slice(i+1)).map(k=>DATA[k]); if(ms.length) shAbrir({t:"g", k:regG("Todos los goleadores", ms), club:val.slice(0,i)}); }
+  else if(["l","la","f","fa"].includes(tipo)){ const i=val.lastIndexOf("~"); const ms = (tipo[0]==="f"?decF:dec36)(val.slice(i+1)).map(k=>DATA[k]); if(ms.length) shAbrir({t:"l", k:regL(val.slice(0,i)||"Clásicos", "", ms, tipo.endsWith("a"))}); }
+  else if(tipo==="g"||tipo==="fg"){ const i=val.indexOf("~"); const ms = (tipo==="fg"?decF:dec36)(val.slice(i+1)).map(k=>DATA[k]); if(ms.length) shAbrir({t:"g", k:regG("Todos los goleadores", ms), club:val.slice(0,i)}); }
   else if(tipo==="s"){ const sc=document.getElementById(val); if(sc) sc.scrollIntoView(); }
+  if(tipo!=="s" && SH.st.length===antes) shAbrir({t:"x"});
 }
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-share]"); if(!b) return;
   e.preventDefault(); e.stopImmediatePropagation(); compartir(b.dataset.share, linkDe(b));
 }, true);
-const diasDesde = m => { const p=String(m.f).split("-").map(Number); return Math.floor((HOY - new Date(p[0],p[1]-1,p[2]))/864e5); };
+const diasDesde = m => { const p=String(m.f).split("-").map(Number); return Math.round((new Date(HOY.getFullYear(),HOY.getMonth(),HOY.getDate()) - new Date(p[0],p[1]-1,p[2]))/864e5); };
 function haceTxt(m){
   const d = diasDesde(m);
   if(d<0) return {n:"—", u:""};
   if(d<60) return {n:String(d), u:d===1?"día":"días"};
-  if(d<730) return {n:String(Math.floor(d/30.44)), u:"meses"};
-  return {n:String(Math.floor(d/365.25)), u:"años"};
+  const [y,me,di] = String(m.f).split("-").map(Number);
+  const meses = (HOY.getFullYear()-y)*12 + HOY.getMonth()+1-me - (HOY.getDate()<di?1:0);
+  if(meses<24) return {n:String(meses), u:meses===1?"mes":"meses"};
+  return {n:String(Math.floor(meses/12)), u:"años"};
 }
 const resumenTxt = ms => { const r=porG(ms,"RC").length, e=porG(ms,"E").length, n=porG(ms,"NOB").length; return `${plural(ms.length,"clásico")}: Central ${r}, empates ${e}, Newell's ${n}`; };
 const veredicto = (r,n) => r>n ? `<span class="rc-t">Canalla</span>` : n>r ? `<span class="nob-t">Leproso</span>` : `<span class="emp-t">Parejo</span>`;
@@ -3268,7 +3310,7 @@ function renderHoy(){
     const dec = m.g==="RC"||m.g==="NOB", lw = (m.g==="RC"&&L.lk==="rc")||(m.g==="NOB"&&L.lk==="nob");
     const gl = v => (v==null||v==="")?"–":v;
     const fila = (n,g,pierde) => `<span${pierde?' class="pierde"':''}><span>${n}</span><span class="gol">${gl(g)}</span></span>`;
-    return `<article class="hoy-c tapc g-${m.g}"${attrP(m)}><span class="top">${top}</span><span class="k">${m.a} · hace ${h.n} ${h.u}</span><span class="marc" role="text" aria-label="${esc(etiqueta(m))}">${fila(L.ln,L.lg,dec&&!lw)}${fila(L.vn,L.vg,dec&&lw)}</span><p>${esc(m.c)}${m.pen?` · penales ${esc(m.pen)}`:""}</p>${SHR(`Un día como hoy, ${m.fx}: ${etiqueta(m)} (${m.c}).`)}${GO}</article>`; };
+    return `<article class="hoy-c tapc g-${m.g}"${attrP(m)}><span class="top">${top}</span><span class="k">${m.a} · hace ${h.n} ${h.u}</span><span class="marc" role="text" aria-label="${esc(etiqueta(m))}">${fila(L.ln,m.j?L.lg:"",dec&&!lw)}${fila(L.vn,m.j?L.vg:"",dec&&lw)}</span><p>${esc(m.c)}${m.pen?` · penales ${esc(m.pen)}`:""}</p>${SHR(`Un día como hoy, ${m.fx}: ${etiqueta(m)} (${m.c}).`)}${GO}</article>`; };
   const hoy = DATA.filter(m=>m.f.slice(5)===`${mm}-${dd}`).sort(cronDesc);
   let html = "";
   if(hoy.length){
@@ -3310,8 +3352,8 @@ function renderUltima(list){
     ["Newell's ganó", m=>m.g==="NOB"],
     ["Empataron", m=>m.g==="E"],
     ["Terminó 0–0", m=>m.rc===0&&m.nob===0],
-    ["Central ganó de visitante", m=>m.g==="RC"&&m.loc==="NOB"],
-    ["Newell's ganó de visitante", m=>m.g==="NOB"&&m.loc==="RC"],
+    ["Central ganó de visitante", m=>m.g==="RC"&&m.loc==="NOB"&&m.sede!=="N"],
+    ["Newell's ganó de visitante", m=>m.g==="NOB"&&m.loc==="RC"&&m.sede!=="N"],
     ["Central ganó en cancha de Newell's", m=>m.g==="RC"&&m.sede==="NOB"],
     ["Newell's ganó en cancha de Central", m=>m.g==="NOB"&&m.sede==="RC"],
     ["Central goleó (3 goles de diferencia o más)", m=>m.rc-m.nob>=3],
@@ -3405,7 +3447,8 @@ function renderEpocas(){
     const [d,h] = EP[key]; const ms = base.filter(m=>m.a>=d && m.a<=h);
     const r=porG(ms,"RC"), e=porG(ms,"E"), n=porG(ms,"NOB"), jg=ms.filter(m=>m.j);
     const gl = jg.reduce((s,m)=>s+m.rc+m.nob,0);
-    const top = club => { const mp=new Map(); for(const m of jg) for(const g of (club==="RC"?m.grc:m.gnob)) if(!g.ag&&g.j) mp.set(g.j,(mp.get(g.j)||0)+(+g.c||1)); return [...mp.entries()].sort((a,b)=>b[1]-a[1])[0]; };
+    const top = club => { const mp=new Map(); for(const m of jg) for(const g of (club==="RC"?m.grc:m.gnob)) if(!g.ag&&g.j) mp.set(g.j,(mp.get(g.j)||0)+(+g.c||1)); const l=[...mp.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"es")), t0=l[0]; return t0 && [t0[0], t0[1], l.filter(x=>x[1]===t0[1]).length-1]; };
+    const mas = t => t[2] ? ` y ${plural(t[2],"jugador","jugadores")} más con ${plural(t[1],"gol","goles")}` : ` (${t[1]})`;
     const tr = top("RC"), tn = top("NOB");
     const gr = mejor(jg.filter(m=>m.g==="RC"), m=>[m.rc-m.nob,m.rc]), gn = mejor(jg.filter(m=>m.g==="NOB"), m=>[m.nob-m.rc,m.nob]);
     const t = `${d}–${h}`;
@@ -3414,8 +3457,8 @@ function renderEpocas(){
       <div class="ep-kp"><div class="a tap"${attrL(`${t}: ganó Central`,"",r,true)}><b>${r.length}</b><span>Central</span></div><div class="e tap"${attrL(`${t}: empates`,"",e,true)}><b>${e.length}</b><span>Empates</span></div><div class="b tap"${attrL(`${t}: ganó Newell's`,"",n,true)}><b>${n.length}</b><span>Newell's</span></div></div>
       <ul class="ep-l">
         <li><span class="tap"${attrL(`Clásicos de ${t}`,"",ms,true)}><b>${plural(ms.length,"clásico")}</b></span> · ${jg.length?fmt2(gl/jg.length):"0"} goles por partido</li>
-        <li>Goleador de Central: ${tr?`<button type="button" class="jlink" data-jug="${esc("RC|"+tr[0])}">${esc(tr[0])}</button> (${tr[1]})`:"—"}</li>
-        <li>Goleador de Newell's: ${tn?`<button type="button" class="jlink" data-jug="${esc("NOB|"+tn[0])}">${esc(tn[0])}</button> (${tn[1]})`:"—"}</li>
+        <li>Goleador de Central: ${tr?`<button type="button" class="jlink" data-jug="${esc("RC|"+tr[0])}">${esc(tr[0])}</button>${mas(tr)}`:"—"}</li>
+        <li>Goleador de Newell's: ${tn?`<button type="button" class="jlink" data-jug="${esc("NOB|"+tn[0])}">${esc(tn[0])}</button>${mas(tn)}`:"—"}</li>
         <li>Mayor goleada de Central: ${gr?`<span class="tap"${attrP(gr)}>${gr.rc}–${gr.nob} (${gr.a})</span>`:"—"}</li>
         <li>Mayor goleada de Newell's: ${gn?`<span class="tap"${attrP(gn)}>${gn.nob}–${gn.rc} (${gn.a})</span>`:"—"}</li>
       </ul>${SHR(`Clásico Rosarino ${t}: ${resumenTxt(ms)}.`)}</div>`;
@@ -3485,7 +3528,7 @@ function vistaMenu(){
     after(b){ $$("[data-ir]",b).forEach(x=>x.addEventListener("click",()=>{ const id=x.dataset.ir; SH.foco=null; shCerrar(); setTimeout(()=>{ if(id==="top") window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"}); else document.getElementById(id).scrollIntoView({behavior:RM.matches?"auto":"smooth"}); }, 80); })); }};
 }
 const _vistaJugador = vistaJugador;
-vistaJugador = function(v){ return v.t==="m" ? vistaMenu() : v.t==="y" ? vistaAnios() : _vistaJugador(v); };
+vistaJugador = function(v){ return v.t==="m" ? vistaMenu() : v.t==="y" ? vistaAnios() : v.t==="x" ? {titulo:"Dato actualizado", html:`<div class="pn-h"><h3 id="shT" tabindex="-1">Ese dato cambió</h3><p>Se corrigió desde que te compartieron el link. Cerrá este aviso y buscalo de nuevo: el historial está al día.</p></div>`} : _vistaJugador(v); };
 function vistaAnios(){
   return {titulo:"Elegí un año", html:`<div class="pn-h"><div class="k">${fmt(new Set(DATA.map(m=>m.a)).size)} años con clásicos</div><h3 id="shT" tabindex="-1">Elegí un año</h3><p>Cada año tiene el color de quien ganó más clásicos. Tocá uno para ver sus partidos.</p></div><div class="pn-sec">${aniosHTML(DATA)}</div>`};
 }
