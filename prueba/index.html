@@ -934,6 +934,22 @@ html.pn-on .flot{display:none}
 .bus-b span{font-size:13px;color:var(--txt-2);line-height:1.3}
 @media (max-width:760px){ .bus{grid-template-columns:1fr 1fr} .bus-b{min-height:112px;padding:14px} .bus-b b{font-size:16px} }
 
+/* Los últimos N y entre dos años (idea de César, 22/12/2026) */
+.bus-r{display:flex;flex-wrap:wrap;gap:12px 36px;margin-bottom:10px;padding:14px 16px;border-radius:var(--r);border:1.5px solid var(--linea-2);background:var(--sup)}
+.bus-l{display:flex;align-items:center;gap:8px}
+.bus-l b{font-size:18px;line-height:1.15;margin-right:4px}
+.bus-l button,.bus-l select{min-height:44px;border-radius:10px;border:1.5px solid var(--linea-2);background:var(--bg-2);color:var(--txt);font:inherit;font-weight:700;cursor:pointer}
+.bus-l button{min-width:48px;padding:6px 12px;transition:border-color .2s,background .2s}
+.bus-l button:hover{border-color:var(--txt);background:var(--sup-2)}
+.bus-l select{padding:6px 8px}
+.bus-l .bus-ver{background:var(--txt);color:var(--bg);border-color:var(--txt)}
+.bus-l .bus-ver:hover{background:var(--blanco);color:var(--bg)}
+.bus-no{flex-basis:100%;margin:0;font-size:14px;color:var(--txt-2)}
+@media (max-width:760px){
+  .bus-r{padding:14px} .bus-l{width:100%;gap:6px} .bus-l b{font-size:16px;margin-right:2px}
+  .bus-l button{flex:1;min-width:0;padding:6px 4px} .bus-l select{padding:6px 4px;min-width:0}
+}
+
 /* ───────────── ÉPOCA Y "SEGÚN CÓMO SE CUENTE" ───────────── */
 .erasw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:16px;background:var(--bg-2);border:1.5px solid var(--linea-2);margin:-10px 0 22px;max-width:100%;width:fit-content}
 .erasw-k{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-3);padding:0 8px}
@@ -3578,7 +3594,12 @@ function initBuscador(){
     par:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
     fecha:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" aria-hidden="true"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>`
   };
-  el.innerHTML = `<div class="bus">
+  const opt = v => Array.from({length:a2-a1+1},(_,i)=>a1+i).map(y=>`<option${y===v?" selected":""}>${y}</option>`).join("");
+  el.innerHTML = `<div class="bus-r">
+    <div class="bus-l" role="group" aria-label="Ver los últimos clásicos"><b>Los últimos</b>${[5,10,20,50].map(n=>`<button type="button" data-ult="${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</div>
+    <div class="bus-l" role="group" aria-label="Ver los clásicos entre dos años"><b>Entre</b><label class="sr" for="perD">Desde el año</label><select id="perD">${opt(a1)}</select><span>y</span><label class="sr" for="perH">Hasta el año</label><select id="perH">${opt(a2)}</select><button type="button" class="bus-ver" id="perV">Ver</button></div>
+    <p class="bus-no" id="perNo" aria-live="polite" hidden></p></div>
+  <div class="bus">
     <button type="button" class="bus-b" data-bus="anio">${ico.anio}<b>Buscá un año</b><span>De ${a1} a ${a2}</span></button>
     <button type="button" class="bus-b" data-bus="gol">${ico.gol}<b>Buscá un goleador</b><span>${gl("RC")} de Central · ${gl("NOB")} de Newell's</span></button>
     <button type="button" class="bus-b" data-bus="par">${ico.par}<b>Buscá un partido</b><span>Por torneo, rival, fecha o resultado</span></button>
@@ -3591,6 +3612,20 @@ function initBuscador(){
     else if(t==="par") ir("partidos","q");
     else if(t==="fecha") ir("tuclasico","tcF");
   }));
+  // Los últimos N y entre dos años: respetan "Solo oficiales", igual que Comparar épocas
+  const base = () => DATA.filter(m=>!st.of || m.am!=="Amistoso"), ofi = () => st.of ? " oficiales" : "", no = $("#perNo",el);
+  $$("[data-ult]",el).forEach(b=>b.addEventListener("click",()=>{
+    const ms = base().sort(cronDesc).slice(0, +b.dataset.ult); if(!ms.length) return;
+    no.hidden = true;
+    shAbrir({t:"l", k:regL(`Los últimos ${ms.length} clásicos${ofi()}`, `Del ${ms[ms.length-1].fx} al ${ms[0].fx}`, ms)});
+  }));
+  $("#perV",el).addEventListener("click",()=>{
+    const d = $("#perD",el), h = $("#perH",el); if(+d.value > +h.value){ const x=d.value; d.value=h.value; h.value=x; }
+    const a = +d.value, z = +h.value, ms = base().filter(m=>+m.a>=a && +m.a<=z);
+    no.hidden = !!ms.length;
+    if(!ms.length){ no.textContent = a===z ? `En ${a} no hubo clásicos${ofi()}.` : `Entre ${a} y ${z} no hubo clásicos${ofi()}.`; return; }
+    shAbrir({t:"l", k:regL(a===z ? `Clásicos${ofi()} de ${a}` : `Clásicos${ofi()} entre ${a} y ${z}`, "", ms, true)});
+  });
 }
 function initLanding(){
   const fl = document.createElement("div"); fl.className="flot";
