@@ -843,7 +843,6 @@ html.pn-on .flot{display:none}
 .ult-r.g-RC{box-shadow:inset 3px 0 0 var(--rc-amarillo)}
 .ult-r.g-NOB{box-shadow:inset 3px 0 0 var(--nob-rojo)}
 .ult-r.g-E{box-shadow:inset 3px 0 0 var(--emp)}
-.ult-r.nunca{opacity:.6}
 
 /* ───────────── TABLAS DE GRUPO (cábalas, torneos, canchas) ───────────── */
 .gt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -999,6 +998,12 @@ html.pn-on .flot{display:none}
 .ps-m{margin:2px 0 0;font-size:14px;color:var(--txt-2)}
 .ps-m.mal{color:#FFD9A0;font-weight:700}
 .ps-m:empty{display:none}
+/* Con un período elegido, el verde envuelve la sección entera: lo de adentro responde a ese pedido */
+.ps-env.on{border:2px solid var(--per);border-radius:18px;background:#101A14;padding:20px 22px 24px}
+.ps-env.on .ps{margin:0 0 22px;padding:0;border:0;background:transparent}
+.ps-tt{display:none}
+.ps-env.on .ps-r{border-top:1.5px solid #1F6B42;margin-top:12px;padding-top:18px;justify-content:space-between}
+.ps-env.on .ps-tt{display:block;margin:0 0 2px;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:38px;line-height:1.05;color:var(--per)}
 @media (max-width:760px){
   .ps{padding:12px;margin-top:-10px}
   .ps-t{flex-basis:100%;margin:0}
@@ -1007,6 +1012,7 @@ html.pn-on .flot{display:none}
   .ps>.ps-b{flex:1 1 0;padding:6px 8px}
   .ps form{order:3;grid-template-columns:1fr 1fr .7fr}
   .ps-r{order:4}.ps .dcs{order:3}
+  .ps-env.on{margin:0 -10px;padding:14px 10px 16px}.ps-env.on .ps-tt{font-size:28px}
   .dcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}.dcs>span{grid-column:1/-1}.dcs button{padding:4px 0}
 }
 
@@ -1126,7 +1132,6 @@ html.pn-on .flot{display:none}
 .ult-r .q1::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:var(--emp)}
 .ult-r.g-RC .q1::before{background:var(--rc-azul);box-shadow:inset 0 -3px 0 var(--rc-amarillo)}
 .ult-r.g-NOB .q1::before{background:var(--nob-rojo)}
-.ult-r.nunca .q1::before{display:none}
 
 /* 5 · Los dos clubes lado a lado (opción C) */
 .dec2 .rc,.dec2 .nob{box-shadow:none}
@@ -2622,7 +2627,7 @@ function marcarOficiales(){
 /* ── La carrera ── */
 let carState = null;
 function renderCarrera(list){
-  const hist = perCtx ? "este período" : "el historial", delH = perCtx ? "de este período" : "del historial";
+  const delH = perCtx ? "de este período" : "del historial";
   const plot = $("#carPlot"), yrs = $("#carYrs"), facts = $("#carFacts");
   const cr = list.filter(conRes).sort(chron);
   if(cr.length<2){ carState=null; plot.innerHTML = `<div class="empty"><b>Sin carrera</b>Hacen falta al menos 2 partidos con resultado.</div>`; yrs.innerHTML=""; facts.innerHTML=""; return; }
@@ -2657,7 +2662,7 @@ function renderCarrera(list){
   if(fin){
     let since=null; for(let i=1;i<=n;i++){ if(Math.sign(pts[i])===fin && Math.sign(pts[i-1])!==fin) since=i; }
     const club = fin>0?"Central":"Newell's", cls = fin>0?"rc-t":"nob-t";
-    F.push(`<div class="fact${since?" tap":""}"${since?attrL(`Desde que ${club} pasó al frente`, `Desde el ${cr[since-1].fx}`, cr.slice(since-1), true):""}><span class="fn ${cls}">+${Math.abs(d)}</span><p><b>${club} ${perCtx?"ganó más":"lidera"} ${perCtx?"en ":""}${hist}</b>${since?` desde el clásico del ${cr[since-1].fx}`:""}.</p>${since?GO:""}</div>`);
+    F.push(`<div class="fact${since?" tap":""}"${since?attrL(`Desde que ${club} pasó al frente`, `Desde el ${cr[since-1].fx}`, cr.slice(since-1), true):""}><span class="fn ${cls}">+${Math.abs(d)}</span><p><b>${club} ${perCtx?"terminó adelante":"lidera el historial"}</b>${since?` desde el clásico del ${cr[since-1].fx}`:""}.</p>${since?GO:""}</div>`);
   } else F.push(`<div class="fact"><span class="fn emp-t">0</span><p><b>${perCtx?"Igualados":"Historial igualado"}</b> en estos partidos.</p></div>`);
   const pMax = Math.max(...pts), pMin = Math.min(...pts), iMax = pts.indexOf(pMax), iMin = pts.indexOf(pMin);
   if(pMax>0) F.push(`<div class="fact tap"${attrP(cr[iMax-1])}><span class="fn rc-t">+${pMax}</span><p><b>Máxima ventaja de Central</b>, alcanzada en ${mesAnio(cr[iMax-1])}.</p>${GO}</div>`);
@@ -3328,7 +3333,14 @@ const SECS = {
   ambito:      ["Ámbitos de", 1, l=>{ renderAmbitos(cuenta(l)); decorarAmbitos(l); }],
   goleadores:  ["Goleadores de", 1, l=>{ renderGoleadores(cuenta(l)); decorarGoleadores(l); }],
 };
-function pintarSec(id, base){ enSec(id, l=>{ SECS[id][2](l); marcarSec(id, l); }, base); }
+function pintarSec(id, base){
+  const env = $(`#${id} .ps-env`); if(env) env.classList.toggle("on", !!PER[id]); // antes de dibujar: cambia el ancho
+  enSec(id, l=>{ SECS[id][2](l); marcarSec(id, l); }, base); }
+/* «Récords de» + período: Récords de los últimos 20 / Récords entre 1940 y 1949 / Récords de 1986 */
+function perTit(pal, k){
+  if(k[0]==="u") return `${pal} los ${perTxt(k)}`;
+  const [a,b] = k.slice(1).split("-"); return a===b ? `${pal} ${a}` : `${pal.replace(/ (de|en)$/,"")} entre ${a} y ${b}`;
+}
 function marcarSec(id, l){
   const ps = $(`#${id} .ps`); if(!ps) return;
   const k = PER[id]||"", rango = k[0]==="a", f = $("form",ps), m = $(".ps-m",ps), o = l.slice().sort(chron);
@@ -3343,6 +3355,7 @@ function marcarSec(id, l){
   const x = $(".ps-x",ps); x.hidden = !k; x.textContent = hayFiltro() ? "✕ Volver a todo el recorte" : "✕ Volver a toda la historia";
   e.setAttribute("aria-expanded", String(!f.hidden));
   m.classList.remove("mal");
+  $(".ps-tt",ps).textContent = !k ? "" : perTit(SECS[id][0], k);
   m.textContent = !k ? "" : o.length ? `${plural(o.length,"clásico")}, ${o.length===1?`el ${o[0].fx}`:`del ${o[0].fx} al ${o[o.length-1].fx}`}.` : "No hubo clásicos.";
 }
 /* Botones de década, para no tener que escribir los años */
@@ -3359,8 +3372,9 @@ function initSecs(){
       <span class="ps-u"><span>Últimos</span>${[5,10,20,50].map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
       <button type="button" class="ps-b" data-pse aria-expanded="false">Entre dos años</button>
       <form novalidate hidden><label class="pz-c"><span>Desde el año</span><input name="d" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label><label class="pz-c"><span>Hasta el año</span><input name="h" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label><button class="pz-go">Ver</button></form>${decBtns()}
-      <div class="ps-r"><p class="ps-m" aria-live="polite"></p><button type="button" class="ps-x" hidden></button></div></div>`);
-    const ps = h.nextElementSibling, f = $("form",ps), m = $(".ps-m",ps);
+      <div class="ps-r"><div><h3 class="ps-tt"></h3><p class="ps-m" aria-live="polite"></p></div><button type="button" class="ps-x" hidden></button></div></div>`);
+    const env = document.createElement("div"); env.className = "ps-env"; while(h.nextSibling) env.appendChild(h.nextSibling); h.after(env);
+    const ps = $(".ps",env), f = $("form",ps), m = $(".ps-m",ps);
     const poner = k => { PER[id] = k; pintarSec(id); };
     const volver = () => { poner(""); $("[data-ps='']",ps).focus({preventScroll:true}); }, dcs = $(".dcs",ps);
     $$("[data-ps]",ps).forEach(b=>b.addEventListener("click",()=>poner(b.dataset.ps===PER[id] ? "" : b.dataset.ps)));
@@ -3579,9 +3593,10 @@ function renderUltima(list){
     ["Fue un amistoso", m=>m.am==="Amistoso"],
     ["Ganó el que perdía el historial", m=>{ const h=HIST.get(m._id); if(!h||m.g==="E") return false; const antes = h.d + (m.g==="RC"?-1:1); return (m.g==="RC"&&antes<0)||(m.g==="NOB"&&antes>0); }],
   ];
+  if(!jug.length){ el.innerHTML = `<div class="empty">No hay partidos jugados.</div>`; return; }
   el.innerHTML = `<div class="ult">${casos.map(([t,fn])=>{
     const m = jug.filter(fn).pop();
-    if(!m) return `<div class="ult-r nunca"><span class="q1">La última vez que… ${esc(t.toLowerCase())}</span><span class="q2">No pasó en estos partidos</span></div>`;
+    if(!m) return ""; // lo que no pasó no se muestra
     const h = haceTxt(m), n = jug.filter(fn).length;
     return `<article class="ult-r tapc g-${m.g}"${attrP(m)}><span class="q1">${esc(t)}</span><span class="q2">${esc(etiqueta(m))}</span><span class="q3">${dfecha(m)} · ${esc(sinAnio(m.c)||m.c)} · <span class="tap"${attrL(`${t}: todas las veces`,"",jug.filter(fn))}>${plural(n,"vez","veces")}</span></span><span class="hace">${h.n}<small>${h.u}</small></span></article>`;
   }).join("")}</div>`;
