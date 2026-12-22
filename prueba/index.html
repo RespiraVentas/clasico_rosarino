@@ -1005,23 +1005,6 @@ html.pn-on .flot{display:none}
 .ps-si,.ps-env.on .ps-no{display:none}
 .ps-env.on .ps-si{display:block;margin-top:0}
 .ps-env.on .jug-bus{display:none} /* ese buscador es de toda la historia */
-/* ── PRUEBA de celular con secciones cerradas: solo con ?celu=cerrado y pantalla angosta ── */
-.ac{padding:0!important;scroll-margin-top:8px}
-.ac .sec-head{position:relative;margin:0 0 10px;padding:16px 46px 16px 16px;border:1.5px solid var(--linea-2);border-radius:14px;background:var(--sup);gap:2px 10px}
-.ac .sec-head h2{flex:1 1 100%;font-size:28px;line-height:1}
-.ac .sec-num,.ac:not(.ab) .sec-shr,.ac .cut-tag{display:none}
-.ac-b{all:unset;cursor:pointer}
-.ac-b::before{content:"";position:absolute;inset:0;border-radius:14px}
-.ac-b:focus-visible::before{outline:3px solid var(--txt)}
-.ac-b::after{content:"";position:absolute;right:20px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid var(--txt);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.ac.ab .ac-b::after{transform:rotate(-135deg);margin-top:-3px}
-.ac-d{flex:1 1 100%;font-size:15px;line-height:1.35;color:var(--txt-2)}
-.ac.ab .sec-head{margin-bottom:26px;border-color:var(--txt)}
-.ac.ab .sec-shr{position:relative;z-index:1;margin-top:8px}
-.ac:not(.ab) .wrap>:not(.sec-head){display:none!important}
-.ac-x{display:block;width:100%;min-height:48px;margin:22px 0 34px;border-radius:12px;border:1.5px solid var(--linea-2);background:transparent;color:var(--txt);font:inherit;font-weight:700;cursor:pointer}
-#hoy.ac{margin-top:24px}
-.ac-k{margin:30px 0 12px;font-size:20px;font-weight:700}
 .ps-env.on .ps-r{border-top:1.5px solid #1F6B42;margin-top:12px;padding-top:18px;justify-content:space-between}
 .ps-env.on .ps-tt{display:block;margin:0 0 2px;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:38px;line-height:1.05;color:var(--per)}
 @media (max-width:760px){
@@ -3413,52 +3396,6 @@ function initSecs(){
     });
   });
 }
-/* PRUEBA (22/12/2026): en celular, secciones cerradas con un dato a la vista. Solo con ?celu=cerrado.
-   Falta que Poli la apruebe. Quedan abiertos el buscador y el Balance. */
-function initCerrado(){
-  if(!/[?&]celu=cerrado/.test(location.search) || !window.matchMedia("(max-width:760px)").matches) return;
-  const tx = (q,el) => { const x = $(q,el||document); return x ? x.textContent.replace(/\s+/g," ").trim() : ""; };
-  const rec = k => { const x = $$("#recs .rec").find(e=>tx(".rk",e).startsWith(k)); return x ? `${tx(".rv",x)} ${tx(".ru",x)}` : ""; };
-  const ult = k => { const x = $$("#ultOut .ult-r").find(e=>tx(".q1",e)===k), h = x && $(".hace",x); return h ? `hace ${h.firstChild.textContent} ${tx("small",h)}` : ""; };
-  const gol = q => { const x = $(q+" .srow"); return x ? `${tx(".nm",x)} (${tx(".gl",x)})` : ""; };
-  const fila = q => { const x = $(q+" .gt-r:not(.h)"); return x ? {n:x.children[0].firstChild.textContent, s:tx("small",x), t:x.children[1].textContent} : {n:"",s:"",t:""}; };
-  const can = fila("#canOut"), tor = fila("#torOut"), cab = fila("#cabOut");
-  const D = {
-    hoy: "Qué pasó en esta fecha",
-    carrera: "Quién fue mandando, clásico a clásico",
-    adn: `Los ${fmt(DATA.length)} clásicos en una imagen`,
-    decadas: "Quién dominó cada época",
-    records: `Invicto más largo: ${rec("Invicto")}`,
-    ultima: `Ganó Central: ${ult("Central ganó")} · Ganó Newell's: ${ult("Newell's ganó")}`,
-    curiosidades: "Datos para sorprender a cualquiera",
-    cabalas: `${cab.n}: ${cab.s.toLowerCase()}`,
-    decisivos: "Los que definieron clásicos con un gol",
-    tuclasico: "Cómo les fue desde que naciste",
-    epocas: "Dos períodos, lado a lado",
-    torneos: `El que más clásicos tuvo: ${tor.n} (${tor.t})`,
-    canchas: `La que más clásicos tuvo: ${can.n} (${can.t})`,
-    ambito: "Oficiales, amistosos y copas",
-    partidos: `Los ${fmt(DATA.length)}, con buscador y filtros`,
-    goleadores: `${gol("#scRc")} · ${gol("#scNob")}`,
-    trivia: "10 preguntas: ¿cuánto sabés?",
-    cierre: "Rachas y números en juego",
-    cuenta: "Con o sin amistosos, desde cada época",
-  };
-  Object.entries(D).forEach(([id,d])=>{
-    const s = document.getElementById(id), h = s && $(".sec-head",s), h2 = h && $("h2",h); if(!h2) return;
-    s.classList.add("ac"); h2.innerHTML = `<button type="button" class="ac-b" aria-expanded="false">${h2.innerHTML}</button>`;
-    h2.insertAdjacentHTML("afterend", `<span class="ac-d">${esc(d)}</span>`);
-    const x = document.createElement("button"); x.type = "button"; x.className = "ac-x"; x.textContent = `Cerrar ${h2.textContent} ▴`; h.parentNode.appendChild(x);
-    const poner = on => { s.classList.toggle("ab",on); $(".ac-b",h).setAttribute("aria-expanded",String(on)); if(on && id==="carrera") carYrsAjustar(); };
-    $(".ac-b",h).addEventListener("click",()=>poner(!s.classList.contains("ab")));
-    x.addEventListener("click",()=>{ poner(false); s.scrollIntoViewIfNeeded ? s.scrollIntoViewIfNeeded() : Element.prototype.scrollIntoView.call(s,{block:"center"}); $(".ac-b",h).focus({preventScroll:true}); });
-    // el menú, los links y los botones que llevan a una sección cerrada la abren
-    s.scrollIntoView = function(o){ poner(true); Element.prototype.scrollIntoView.call(s,o); };
-    if(id==="decadas"){ const a = $("#anios"); if(a) a.scrollIntoView = function(o){ poner(true); Element.prototype.scrollIntoView.call(a,o); }; }
-  });
-  $$('a[href="#partidos"]').forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); $("#partidos").scrollIntoView(); }));
-  $("#carrera").insertAdjacentHTML("beforebegin", `<div class="wrap"><p class="ac-k">Tocá lo que quieras ver</p></div>`);
-}
 const perBorrar = () => Object.keys(PER).forEach(k=>delete PER[k]);
 function decorarReadout(){ enSec("decadas", decorarReadoutDe); }
 function decorarReadoutDe(list){
@@ -3960,7 +3897,7 @@ function renderCuenta(){
   $$("[data-cta]",el).forEach(b=>b.addEventListener("click",()=>{ const f=filas[+b.dataset.cta]; st.era=f.era; st.of=f.of; cambio(); $("#balance").scrollIntoView({behavior:RM.matches?"auto":"smooth"}); }));
 }
 
-buildCols(); llenarSelects(); initControles(); initOficiales(); initCarrera(); initFichas(); initTuClasico(); dibujarTrivia(); initCarreraClick(); initLanding(); $("#curMas").addEventListener("click",()=>enSec("curiosidades", l=>renderCuriosidades(l,true))); render(false); initCerrado();
+buildCols(); llenarSelects(); initControles(); initOficiales(); initCarrera(); initFichas(); initTuClasico(); dibujarTrivia(); initCarreraClick(); initLanding(); $("#curMas").addEventListener("click",()=>enSec("curiosidades", l=>renderCuriosidades(l,true))); render(false);
 })();
 </script>
 </body>
