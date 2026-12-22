@@ -1002,13 +1002,33 @@ html.pn-on .flot{display:none}
 .ps-env.on{border:2px solid var(--per);border-radius:18px;background:#101A14;padding:20px 22px 24px}
 .ps-env.on .ps{margin:0 0 22px;padding:0;border:0;background:transparent}
 .ps-tt{display:none}
+.ps-si,.ps-env.on .ps-no{display:none}
+.ps-env.on .ps-si{display:block;margin-top:0}
+.ps-env.on .jug-bus{display:none} /* ese buscador es de toda la historia */
+/* ── PRUEBA de celular con secciones cerradas: solo con ?celu=cerrado y pantalla angosta ── */
+.ac{padding:0!important;scroll-margin-top:8px}
+.ac .sec-head{position:relative;margin:0 0 10px;padding:16px 46px 16px 16px;border:1.5px solid var(--linea-2);border-radius:14px;background:var(--sup);gap:2px 10px}
+.ac .sec-head h2{flex:1 1 100%;font-size:28px;line-height:1}
+.ac .sec-num,.ac:not(.ab) .sec-shr,.ac .cut-tag{display:none}
+.ac-b{all:unset;cursor:pointer}
+.ac-b::before{content:"";position:absolute;inset:0;border-radius:14px}
+.ac-b:focus-visible::before{outline:3px solid var(--txt)}
+.ac-b::after{content:"";position:absolute;right:20px;top:50%;width:11px;height:11px;margin-top:-9px;border:solid var(--txt);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.ac.ab .ac-b::after{transform:rotate(-135deg);margin-top:-3px}
+.ac-d{flex:1 1 100%;font-size:15px;line-height:1.35;color:var(--txt-2)}
+.ac.ab .sec-head{margin-bottom:26px;border-color:var(--txt)}
+.ac.ab .sec-shr{position:relative;z-index:1;margin-top:8px}
+.ac:not(.ab) .wrap>:not(.sec-head){display:none!important}
+.ac-x{display:block;width:100%;min-height:48px;margin:22px 0 34px;border-radius:12px;border:1.5px solid var(--linea-2);background:transparent;color:var(--txt);font:inherit;font-weight:700;cursor:pointer}
+#hoy.ac{margin-top:24px}
+.ac-k{margin:30px 0 12px;font-size:20px;font-weight:700}
 .ps-env.on .ps-r{border-top:1.5px solid #1F6B42;margin-top:12px;padding-top:18px;justify-content:space-between}
 .ps-env.on .ps-tt{display:block;margin:0 0 2px;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:38px;line-height:1.05;color:var(--per)}
 @media (max-width:760px){
   .ps{padding:12px;margin-top:-10px}
   .ps-t{flex-basis:100%;margin:0}
   .ps-u{order:2;flex-basis:100%}.ps-u .ps-b{flex:1;min-width:0;padding:6px 2px}
-  .ps-u>span{margin-left:0}
+  .ps-u>span{margin-left:0;width:min-content;line-height:1.15}
   .ps>.ps-b{flex:1 1 0;padding:6px 8px}
   .ps form{order:3;grid-template-columns:1fr 1fr .7fr}
   .ps-r{order:4}.ps .dcs{order:3}
@@ -1349,7 +1369,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">03</span><h2>La carrera</h2><button type="button" class="shr sec-shr" data-share="Quién fue ganando el historial del Clásico Rosarino, partido a partido, desde 1905:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">punto</span></span></p>
-    <p class="sec-sub">Quién iba ganando el historial, partido a partido. Arriba de la línea manda Central; abajo, Newell's. Tocá cualquier punto para ver ese partido.</p>
+    <p class="sec-sub ps-no">Quién iba ganando el historial, partido a partido. Arriba de la línea manda Central; abajo, Newell's. Tocá cualquier punto para ver ese partido.</p><p class="sec-sub ps-si">Solo estos clásicos: los dos arrancan en cero. Arriba de la línea va ganando Central; abajo, Newell's.</p>
     <div class="car-card">
       <div class="car-plot" id="carPlot" tabindex="0" role="img"></div>
       <div class="car-yrs" id="carYrs"></div>
@@ -1362,7 +1382,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">04</span><h2>El ADN del clásico</h2><button type="button" class="shr sec-shr" data-share="Todos los clásicos rosarinos en una sola imagen. Encontrá el tuyo:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">cuadradito</span></span></p>
-    <p class="sec-sub">Los 370 clásicos en una sola imagen, década por década. Cada cuadradito es un partido: tocalo. Si elegís un período, se resaltan esos.</p>
+    <p class="sec-sub ps-no">Los 370 clásicos en una sola imagen, década por década. Cada cuadradito es un clásico, no un año: tocalo.</p><p class="sec-sub ps-si">Cada cuadradito es un clásico, no un año: tocalo.</p>
     <div id="adnOut"></div>
   </div>
 </section>
@@ -1455,7 +1475,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">13</span><h2>Torneo por torneo</h2><button type="button" class="shr sec-shr" data-share="El Clásico Rosarino torneo por torneo:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">torneo</span></span></p>
-    <p class="sec-sub">Cada competencia, juntando todos sus años.</p>
+    <p class="sec-sub ps-no">Cada competencia, juntando todos sus años.</p><p class="sec-sub ps-si">Los torneos en que se jugaron estos clásicos.</p>
     <div id="torOut"></div>
   </div>
 </section>
@@ -1464,7 +1484,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">14</span><h2>Canchas</h2><button type="button" class="shr sec-shr" data-share="El Clásico Rosarino cancha por cancha:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">cancha</span></span></p>
-    <p class="sec-sub">Dónde se jugó y a quién le fue mejor en cada lugar.</p>
+    <p class="sec-sub ps-no">Dónde se jugó y a quién le fue mejor en cada lugar.</p><p class="sec-sub ps-si">Dónde se jugaron estos clásicos y a quién le fue mejor.</p>
     <div id="canOut"></div>
   </div>
 </section>
@@ -2094,7 +2114,7 @@ function filtrar(){
    período en los títulos de las listas y en lo que se comparte. No toca al resto de la página. */
 const PER = {}; let perCtx = "";
 const perVale = k => /^(u(5|10|20|50)|a\d{4}-\d{4})$/.test(k||"");
-const perTxt = k => { if(!k) return ""; if(k[0]==="u") return "últimos "+k.slice(1); const [a,b] = k.slice(1).split("-"); return a===b ? "año "+a : `${a} a ${b}`; };
+const perTxt = k => { if(!k) return ""; if(k[0]==="u") return `últimos ${k.slice(1)} clásicos`; const [a,b] = k.slice(1).split("-"); return a===b ? "año "+a : `${a} a ${b}`; };
 const perDe = (ms,k) => { if(!k) return ms;
   if(k[0]==="u") return ms.slice().sort((a,b)=>chron(b,a)).slice(0,+k.slice(1));
   const [a,b] = k.slice(1).split("-").map(Number); return ms.filter(m=>+m.a>=a && +m.a<=b); };
@@ -3369,7 +3389,7 @@ function initSecs(){
     const h = $(`#${id} .sec-head`); if(!h || !caja) return;
     h.insertAdjacentHTML("afterend", `<div class="ps" role="group" aria-label="${pal}: elegí qué clásicos">
       <span class="ps-t">${pal}:</span><button type="button" class="ps-b" data-ps="">Toda la historia</button>
-      <span class="ps-u"><span>Últimos</span>${[5,10,20,50].map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
+      <span class="ps-u"><span>Últimos clásicos:</span>${[5,10,20,50].map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
       <button type="button" class="ps-b" data-pse aria-expanded="false">Entre dos años</button>
       <form novalidate hidden><label class="pz-c"><span>Desde el año</span><input name="d" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label><label class="pz-c"><span>Hasta el año</span><input name="h" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label><button class="pz-go">Ver</button></form>${decBtns()}
       <div class="ps-r"><div><h3 class="ps-tt"></h3><p class="ps-m" aria-live="polite"></p></div><button type="button" class="ps-x" hidden></button></div></div>`);
@@ -3392,6 +3412,52 @@ function initSecs(){
       document.activeElement.blur(); poner(`a${a}-${b}`);
     });
   });
+}
+/* PRUEBA (22/12/2026): en celular, secciones cerradas con un dato a la vista. Solo con ?celu=cerrado.
+   Falta que Poli la apruebe. Quedan abiertos el buscador y el Balance. */
+function initCerrado(){
+  if(!/[?&]celu=cerrado/.test(location.search) || !window.matchMedia("(max-width:760px)").matches) return;
+  const tx = (q,el) => { const x = $(q,el||document); return x ? x.textContent.replace(/\s+/g," ").trim() : ""; };
+  const rec = k => { const x = $$("#recs .rec").find(e=>tx(".rk",e).startsWith(k)); return x ? `${tx(".rv",x)} ${tx(".ru",x)}` : ""; };
+  const ult = k => { const x = $$("#ultOut .ult-r").find(e=>tx(".q1",e)===k), h = x && $(".hace",x); return h ? `hace ${h.firstChild.textContent} ${tx("small",h)}` : ""; };
+  const gol = q => { const x = $(q+" .srow"); return x ? `${tx(".nm",x)} (${tx(".gl",x)})` : ""; };
+  const fila = q => { const x = $(q+" .gt-r:not(.h)"); return x ? {n:x.children[0].firstChild.textContent, s:tx("small",x), t:x.children[1].textContent} : {n:"",s:"",t:""}; };
+  const can = fila("#canOut"), tor = fila("#torOut"), cab = fila("#cabOut");
+  const D = {
+    hoy: "Qué pasó en esta fecha",
+    carrera: "Quién fue mandando, clásico a clásico",
+    adn: `Los ${fmt(DATA.length)} clásicos en una imagen`,
+    decadas: "Quién dominó cada época",
+    records: `Invicto más largo: ${rec("Invicto")}`,
+    ultima: `Ganó Central: ${ult("Central ganó")} · Ganó Newell's: ${ult("Newell's ganó")}`,
+    curiosidades: "Datos para sorprender a cualquiera",
+    cabalas: `${cab.n}: ${cab.s.toLowerCase()}`,
+    decisivos: "Los que definieron clásicos con un gol",
+    tuclasico: "Cómo les fue desde que naciste",
+    epocas: "Dos períodos, lado a lado",
+    torneos: `El que más clásicos tuvo: ${tor.n} (${tor.t})`,
+    canchas: `La que más clásicos tuvo: ${can.n} (${can.t})`,
+    ambito: "Oficiales, amistosos y copas",
+    partidos: `Los ${fmt(DATA.length)}, con buscador y filtros`,
+    goleadores: `${gol("#scRc")} · ${gol("#scNob")}`,
+    trivia: "10 preguntas: ¿cuánto sabés?",
+    cierre: "Rachas y números en juego",
+    cuenta: "Con o sin amistosos, desde cada época",
+  };
+  Object.entries(D).forEach(([id,d])=>{
+    const s = document.getElementById(id), h = s && $(".sec-head",s), h2 = h && $("h2",h); if(!h2) return;
+    s.classList.add("ac"); h2.innerHTML = `<button type="button" class="ac-b" aria-expanded="false">${h2.innerHTML}</button>`;
+    h2.insertAdjacentHTML("afterend", `<span class="ac-d">${esc(d)}</span>`);
+    const x = document.createElement("button"); x.type = "button"; x.className = "ac-x"; x.textContent = `Cerrar ${h2.textContent} ▴`; h.parentNode.appendChild(x);
+    const poner = on => { s.classList.toggle("ab",on); $(".ac-b",h).setAttribute("aria-expanded",String(on)); if(on && id==="carrera") carYrsAjustar(); };
+    $(".ac-b",h).addEventListener("click",()=>poner(!s.classList.contains("ab")));
+    x.addEventListener("click",()=>{ poner(false); s.scrollIntoViewIfNeeded ? s.scrollIntoViewIfNeeded() : Element.prototype.scrollIntoView.call(s,{block:"center"}); $(".ac-b",h).focus({preventScroll:true}); });
+    // el menú, los links y los botones que llevan a una sección cerrada la abren
+    s.scrollIntoView = function(o){ poner(true); Element.prototype.scrollIntoView.call(s,o); };
+    if(id==="decadas"){ const a = $("#anios"); if(a) a.scrollIntoView = function(o){ poner(true); Element.prototype.scrollIntoView.call(a,o); }; }
+  });
+  $$('a[href="#partidos"]').forEach(a=>a.addEventListener("click",e=>{ e.preventDefault(); $("#partidos").scrollIntoView(); }));
+  $("#carrera").insertAdjacentHTML("beforebegin", `<div class="wrap"><p class="ac-k">Tocá lo que quieras ver</p></div>`);
 }
 const perBorrar = () => Object.keys(PER).forEach(k=>delete PER[k]);
 function decorarReadout(){ enSec("decadas", decorarReadoutDe); }
@@ -3510,7 +3576,7 @@ function abrirDesdeLink(){
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-share]"); if(!b) return;
   e.preventDefault(); e.stopImmediatePropagation();
-  const sc = b.classList.contains("sec-shr") && b.closest("section[id]"), k = sc && PER[sc.id], p = k ? (k[0]==="u" ? `Los ${perTxt(k)} clásicos` : k.slice(1,5)===k.slice(6) ? `Clásicos del ${perTxt(k)}` : `Clásicos de ${perTxt(k)}`) : "";
+  const sc = b.classList.contains("sec-shr") && b.closest("section[id]"), k = sc && PER[sc.id], p = k ? (k[0]==="u" ? `Los ${perTxt(k)}` : k.slice(1,5)===k.slice(6) ? `Clásicos del ${perTxt(k)}` : `Clásicos de ${perTxt(k)}`) : "";
   compartir(p ? `${b.dataset.share}\n${p}` : b.dataset.share, linkDe(b));
 }, true);
 const diasDesde = m => { const p=String(m.f).split("-").map(Number); return Math.round((new Date(HOY.getFullYear(),HOY.getMonth(),HOY.getDate()) - new Date(p[0],p[1]-1,p[2]))/864e5); };
@@ -3555,15 +3621,15 @@ function renderHoy(){
 let adnHecho = false;
 function renderAdn(list){
   const el = $("#adnOut"); if(!el) return;
-  if(!adnHecho){
-    const decs = [...new Set(ORDEN.map(m=>m._dec))].sort((a,b)=>a-b);
-    const todos = DATA.slice().sort(chron);
+  if(!adnHecho || perCtx){ // con un período se dibujan solo esos clásicos; sin período, todos
+    const todos = (perCtx ? list : DATA).slice().sort(chron);
+    const decs = [...new Set(todos.map(m=>m._dec))].sort((a,b)=>a-b);
     el.innerHTML = `<div class="adn">${decs.map(d=>{ const ms = todos.filter(m=>m._dec===d);
         return `<div class="adn-row"><span class="lab tap"${attrL(`Los clásicos de ${decTxt(d)}`,"",ms,true)}>${d}s</span><div class="adn-q">${ms.map(m=>`<i class="q q-${m.g}" data-p="${m._id}" data-id="${m._id}" title="${esc(dfecha(m)+" · "+etiqueta(m))}"></i>`).join("")}</div></div>`; }).join("")}
       <div class="adn-ley"><span><i class="q q-RC"></i>Ganó Central</span><span><i class="q q-E"></i>Empate</span><span><i class="q q-NOB"></i>Ganó Newell's</span><span><i class="q q--"></i>Sin resultado</span><span>Cada cuadradito es un clásico: tocalo.</span></div></div>`;
-    adnHecho = true;
+    adnHecho = !perCtx;
   }
-  const f = hayFiltro() || !!perCtx, set = new Set(list.map(m=>m._id));
+  const f = hayFiltro() && !perCtx, set = new Set(list.map(m=>m._id));
   const box = $(".adn", el); box.classList.toggle("recorte", f);
   if(f) $$(".adn-q .q", el).forEach(q=>q.classList.toggle("off", !set.has(+q.dataset.id)));
 }
@@ -3894,7 +3960,7 @@ function renderCuenta(){
   $$("[data-cta]",el).forEach(b=>b.addEventListener("click",()=>{ const f=filas[+b.dataset.cta]; st.era=f.era; st.of=f.of; cambio(); $("#balance").scrollIntoView({behavior:RM.matches?"auto":"smooth"}); }));
 }
 
-buildCols(); llenarSelects(); initControles(); initOficiales(); initCarrera(); initFichas(); initTuClasico(); dibujarTrivia(); initCarreraClick(); initLanding(); $("#curMas").addEventListener("click",()=>enSec("curiosidades", l=>renderCuriosidades(l,true))); render(false);
+buildCols(); llenarSelects(); initControles(); initOficiales(); initCarrera(); initFichas(); initTuClasico(); dibujarTrivia(); initCarreraClick(); initLanding(); $("#curMas").addEventListener("click",()=>enSec("curiosidades", l=>renderCuriosidades(l,true))); render(false); initCerrado();
 })();
 </script>
 </body>
