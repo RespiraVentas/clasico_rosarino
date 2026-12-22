@@ -127,6 +127,7 @@ button{cursor:pointer}
 .cutbar .txt{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cutbar .txt b{font-size:16px}
 @media (max-width:600px){.cutbar .txt{white-space:normal;font-size:13px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+.btn[hidden]{display:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--linea-2);background:var(--sup);font-weight:700;font-size:14px;text-decoration:none;color:var(--txt);transition:background .2s,border-color .2s,transform .15s}
 .btn:hover{background:var(--sup-2);border-color:var(--txt-3)}
 .btn:active{transform:scale(.97)}
@@ -140,6 +141,7 @@ section{padding:64px 0 16px}
 .sec-num{font-family:var(--f-display);font-size:22px;color:var(--txt-3)}
 .sec-head h2{margin:0;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:clamp(34px,6vw,64px);line-height:.9;letter-spacing:.005em}
 .cut-tag{margin-left:auto;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt-2);border:1px solid var(--linea-2);border-radius:999px;padding:5px 10px;white-space:nowrap}
+.cut-tag:not(.on){display:none}
 .cut-tag.on{color:var(--bg);background:var(--txt);border-color:var(--txt)}
 .sec-sub{margin:-12px 0 24px;color:var(--txt-2);max-width:62ch}
 .notice{display:none;gap:10px;align-items:flex-start;background:var(--sup);border:1px dashed var(--linea-2);border-radius:var(--r);padding:12px 14px;margin-bottom:24px;font-size:14px;color:var(--txt-2)}
@@ -842,7 +844,6 @@ html.pn-on .flot{display:none}
 .ult-r.g-RC{box-shadow:inset 3px 0 0 var(--rc-amarillo)}
 .ult-r.g-NOB{box-shadow:inset 3px 0 0 var(--nob-rojo)}
 .ult-r.g-E{box-shadow:inset 3px 0 0 var(--emp)}
-.ult-r.nunca{opacity:.6}
 
 /* ───────────── TABLAS DE GRUPO (cábalas, torneos, canchas) ───────────── */
 .gt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
@@ -934,6 +935,90 @@ html.pn-on .flot{display:none}
 .bus-b b{font-size:18px;line-height:1.15}
 .bus-b span{font-size:13px;color:var(--txt-2);line-height:1.3}
 @media (max-width:760px){ .bus{grid-template-columns:1fr 1fr} .bus-b{min-height:112px;padding:14px} .bus-b b{font-size:16px} }
+
+/* ───────────── ÚLTIMOS N / ENTRE DOS AÑOS: todo a la vista, nada se despliega ───────────── */
+:root{--per:#3BD67F;--per-ink:#06240F}
+.pz{border:2px solid #1F6B42;border-radius:16px;background:#101A14;padding:22px 26px;margin-bottom:10px}
+.pz-2{display:grid;grid-template-columns:1fr 1.25fr;gap:22px 44px}
+.pz-t{margin:0 0 10px;font-size:20px;font-weight:700}
+.pz-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pz-f button,.pz-go{min-height:60px;border-radius:12px;border:2px solid var(--per);background:transparent;color:var(--per);font-weight:800;font-size:22px}
+.pz-f button:hover{background:#17402A}
+.pz-f button[aria-pressed="true"],.pz-go{background:var(--per);color:var(--per-ink)}
+.pz form{display:grid;grid-template-columns:1fr 1fr .8fr;gap:8px;align-items:end}
+.pz-c{position:relative;display:block}
+.pz-c span{position:absolute;left:14px;top:8px;font-size:13px;font-weight:700;color:var(--per)}
+.pz-c input{width:100%;height:60px;padding:22px 14px 4px;border-radius:12px;border:2px solid var(--linea-2);background:var(--bg);color:var(--txt);font:inherit;font-weight:800;font-size:20px}
+.pz-c input::placeholder{color:var(--txt-3);font-weight:400}
+.pz-c input:focus{border-color:var(--per);outline:none}
+.pz-e{margin:10px 0 0;font-size:15px;font-weight:700;color:#FFD9A0}
+.pz-e:empty{display:none}
+.pz-r{border-top:1.5px solid #1F6B42;margin-top:20px;padding-top:18px;scroll-margin-top:14px}
+.pz-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.pz-h h3{margin:0;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:40px;line-height:1.05;color:var(--per)}
+.pz-x{flex:none;min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--linea-2);background:var(--sup);color:var(--txt);font-weight:700;font-size:14px}
+.pz-b{display:grid;grid-template-columns:1.1fr 1fr;gap:16px 36px;align-items:center}
+.pz-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.pz-n b{display:block;font-family:var(--f-display);font-weight:400;font-size:64px;line-height:1}
+.pz-n span{font-size:14px;color:var(--txt-2)}
+.pz-d{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:15px;color:var(--txt-2)}
+.pz-d .jlink{color:var(--txt)}
+.pz-go.v{margin-top:18px;min-height:52px;font-size:17px;padding:8px 26px}
+@media (max-width:760px){
+  .pz{padding:16px 14px}.pz-2,.pz-b{grid-template-columns:1fr}.pz-t{font-size:18px}
+  .pz-h h3{font-size:29px}.pz-n b{font-size:52px}.pz-go.v{width:100%}
+  .pz-c span{left:11px}.pz-c input{padding-left:11px;padding-right:4px}
+}
+@media (max-width:360px){.pz-c span{left:8px;font-size:12px}.pz-c input{padding-left:8px;font-size:17px}}
+
+/* ── El mismo buscador en cada sección: cambia solo esa sección ── */
+.ps{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-6px 0 22px;padding:12px 14px;border:1.5px solid #1F6B42;border-radius:14px;background:#101A14}
+.ps-t{font-size:17px;font-weight:700;margin-right:4px}
+.ps-u{display:flex;align-items:center;gap:6px}
+.ps-u>span{font-size:14px;font-weight:700;color:var(--per);margin:0 2px 0 6px}
+.ps-b{min-height:44px;min-width:46px;padding:6px 14px;border-radius:10px;border:1.5px solid #2B8A56;background:transparent;color:var(--per);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.ps-b:hover{background:#17402A}
+.ps-b[aria-pressed="true"]{background:#17402A;border-color:var(--per)}
+.ps.on .ps-b[aria-pressed="true"]{background:var(--per);color:var(--per-ink)}
+.ps form{display:grid;grid-template-columns:150px 150px 100px;gap:8px;flex-basis:100%;margin-top:4px}
+.ps form[hidden]{display:none}
+.ps .pz-c input{height:54px}
+.ps .pz-go{min-height:54px;font-size:18px}
+.ps-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;flex-basis:100%}
+.ps-r:not(:has(.ps-m:not(:empty))){display:none}
+.ps-x{min-height:44px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--txt-2);background:transparent;color:var(--txt);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.ps-x:hover{background:var(--sup-2);border-color:var(--txt)}
+.ps-x[hidden]{display:none}
+.dcs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%}
+.dcs[hidden]{display:none}
+.dcs>span{font-size:14px;font-weight:700;color:var(--txt-2);margin-right:4px}
+.dcs button{min-height:44px;padding:4px 11px;border-radius:10px;border:1.5px solid #2B8A56;background:transparent;color:var(--per);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.dcs button:hover{background:#17402A}
+.dcs button[aria-pressed="true"]{background:var(--per);color:var(--per-ink)}
+.pz .dcs{margin-top:16px}
+.ps-m{margin:2px 0 0;font-size:14px;color:var(--txt-2)}
+.ps-m.mal{color:#FFD9A0;font-weight:700}
+.ps-m:empty{display:none}
+/* Con un período elegido, el verde envuelve la sección entera: lo de adentro responde a ese pedido */
+.ps-env.on{border:2px solid var(--per);border-radius:18px;background:#101A14;padding:20px 22px 24px}
+.ps-env.on .ps{margin:0 0 22px;padding:0;border:0;background:transparent}
+.ps-tt{display:none}
+.ps-si,.ps-env.on .ps-no{display:none}
+.ps-env.on .ps-si{display:block;margin-top:0}
+.ps-env.on .jug-bus{display:none} /* ese buscador es de toda la historia */
+.ps-env.on .ps-r{border-top:1.5px solid #1F6B42;margin-top:12px;padding-top:18px;justify-content:space-between}
+.ps-env.on .ps-tt{display:block;margin:0 0 2px;font-family:var(--f-display);font-weight:400;text-transform:uppercase;font-size:38px;line-height:1.05;color:var(--per)}
+@media (max-width:760px){
+  .ps{padding:12px;margin-top:-10px}
+  .ps-t{flex-basis:100%;margin:0}
+  .ps-u{order:2;flex-basis:100%}.ps-u .ps-b{flex:1;min-width:0;padding:6px 2px}
+  .ps-u>span{margin-left:0;width:min-content;line-height:1.15}
+  .ps>.ps-b{flex:1 1 0;padding:6px 8px}
+  .ps form{order:3;grid-template-columns:1fr 1fr .7fr}
+  .ps-r{order:4}.ps .dcs{order:3}
+  .ps-env.on{margin:0 -10px;padding:14px 10px 16px}.ps-env.on .ps-tt{font-size:28px}
+  .dcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr))}.dcs>span{grid-column:1/-1}.dcs button{padding:4px 0}
+}
 
 /* ───────────── ÉPOCA Y "SEGÚN CÓMO SE CUENTE" ───────────── */
 .erasw{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px;border-radius:16px;background:var(--bg-2);border:1.5px solid var(--linea-2);margin:-10px 0 22px;max-width:100%;width:fit-content}
@@ -1051,7 +1136,6 @@ html.pn-on .flot{display:none}
 .ult-r .q1::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px;background:var(--emp)}
 .ult-r.g-RC .q1::before{background:var(--rc-azul);box-shadow:inset 0 -3px 0 var(--rc-amarillo)}
 .ult-r.g-NOB .q1::before{background:var(--nob-rojo)}
-.ult-r.nunca .q1::before{display:none}
 
 /* 5 · Los dos clubes lado a lado (opción C) */
 .dec2 .rc,.dec2 .nob{box-shadow:none}
@@ -1269,7 +1353,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">03</span><h2>La carrera</h2><button type="button" class="shr sec-shr" data-share="Quién fue ganando el historial del Clásico Rosarino, partido a partido, desde 1905:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">punto</span></span></p>
-    <p class="sec-sub">Quién iba ganando el historial, partido a partido. Arriba de la línea manda Central; abajo, Newell's. Tocá cualquier punto para ver ese partido.</p>
+    <p class="sec-sub ps-no">Quién iba ganando el historial, partido a partido. Arriba de la línea manda Central; abajo, Newell's. Tocá cualquier punto para ver ese partido.</p><p class="sec-sub ps-si">Solo estos clásicos: los dos arrancan en cero. Arriba de la línea va ganando Central; abajo, Newell's.</p>
     <div class="car-card">
       <div class="car-plot" id="carPlot" tabindex="0" role="img"></div>
       <div class="car-yrs" id="carYrs"></div>
@@ -1282,7 +1366,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">04</span><h2>El ADN del clásico</h2><button type="button" class="shr sec-shr" data-share="Todos los clásicos rosarinos en una sola imagen. Encontrá el tuyo:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">cuadradito</span></span></p>
-    <p class="sec-sub">Los 370 clásicos en una sola imagen, década por década. Cada cuadradito es un partido: tocalo. Con un filtro puesto, se resaltan los del recorte.</p>
+    <p class="sec-sub ps-no">Los 370 clásicos en una sola imagen, década por década. Cada cuadradito es un clásico, no un año: tocalo.</p><p class="sec-sub ps-si">Cada cuadradito es un clásico, no un año: tocalo.</p>
     <div id="adnOut"></div>
   </div>
 </section>
@@ -1331,7 +1415,7 @@ main:focus{outline:none}
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">curiosidad</span></span></p>
     <p class="sec-sub">Cada vez que entrás aparecen otras. También cambian con los filtros.</p>
     <div class="curs" id="curs"></div>
-    <div class="tv-act"><button type="button" class="btn" id="curMas">Ver otras curiosidades</button></div>
+    <div class="tv-act"><button type="button" class="btn" id="curMas">Ver más</button></div>
   </div>
 </section>
 
@@ -1339,7 +1423,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">09</span><h2>Cábalas</h2><button type="button" class="shr sec-shr" data-share="Cábalas del Clásico Rosarino: ¿a quién le conviene cada día, mes o cancha?" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">cábala</span></span></p>
-    <p class="sec-sub">¿A quién le conviene cada día, cada mes o cada cancha? Elegí la cábala y tocá cualquier fila.</p>
+    <p class="sec-sub">¿A quién le conviene cada día, cada mes o cada cancha? Primero, las más marcadas. Elegí la cábala y tocá cualquier fila.</p>
     <div id="cabOut"></div>
   </div>
 </section>
@@ -1375,7 +1459,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">13</span><h2>Torneo por torneo</h2><button type="button" class="shr sec-shr" data-share="El Clásico Rosarino torneo por torneo:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">torneo</span></span></p>
-    <p class="sec-sub">Cada competencia, juntando todos sus años.</p>
+    <p class="sec-sub ps-no">Cada competencia, juntando todos sus años.</p><p class="sec-sub ps-si">Los torneos en que se jugaron estos clásicos.</p>
     <div id="torOut"></div>
   </div>
 </section>
@@ -1384,7 +1468,7 @@ main:focus{outline:none}
   <div class="wrap">
     <div class="sec-head"><span class="sec-num">14</span><h2>Canchas</h2><button type="button" class="shr sec-shr" data-share="El Clásico Rosarino cancha por cancha:" aria-label="Compartir esta sección"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Compartir</button><span class="cut-tag" data-cut></span></div>
     <p class="toc"><svg width="26" height="26" viewBox="-1 -4 26 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4a6 6 0 0 1 12 0"/><path d="M18 11v-1a2 2 0 0 0-4 0"/><path d="M14 10V9a2 2 0 0 0-4 0v1"/><path d="M10 9.5V4a2 2 0 0 0-4 0v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span>Tocá cualquier <span class="pt">cancha</span></span></p>
-    <p class="sec-sub">Dónde se jugó y a quién le fue mejor en cada lugar.</p>
+    <p class="sec-sub ps-no">Dónde se jugó y a quién le fue mejor en cada lugar.</p><p class="sec-sub ps-si">Dónde se jugaron estos clásicos y a quién le fue mejor.</p>
     <div id="canOut"></div>
   </div>
 </section>
@@ -2009,6 +2093,21 @@ function filtrar(){
   });
 }
 
+/* ── Período de cada sección: u10 = los últimos 10; a1982-1991 = entre esos años ──
+   PER guarda el de cada una. enSec(id, fn) dibuja con los partidos de esa sección y pone el
+   período en los títulos de las listas y en lo que se comparte. No toca al resto de la página. */
+const PER = {}; let perCtx = "";
+const perVale = k => /^(u(5|10|20|50)|a\d{4}-\d{4})$/.test(k||"");
+const perTxt = k => { if(!k) return ""; if(k[0]==="u") return `últimos ${k.slice(1)} clásicos`; const [a,b] = k.slice(1).split("-"); return a===b ? "año "+a : `${a} a ${b}`; };
+const perDe = (ms,k) => { if(!k) return ms;
+  if(k[0]==="u") return ms.slice().sort((a,b)=>chron(b,a)).slice(0,+k.slice(1));
+  const [a,b] = k.slice(1).split("-").map(Number); return ms.filter(m=>+m.a>=a && +m.a<=b); };
+function enSec(id, fn, base){
+  const antes = perCtx; perCtx = perTxt(PER[id]);
+  try { return fn(perDe(base||filtrar(), PER[id])); } finally { perCtx = antes; }
+}
+const conPer = t => perCtx ? `${t} (${perCtx})` : t;
+
 /* ── Cálculos ── */
 const chron = (a,b)=> a.f<b.f?-1:a.f>b.f?1:0;
 function localDe(m){ return m.loc==="RC" ? {ln:"Central",vn:"Newell's",lg:m.rc,vg:m.nob,lk:"rc",vk:"nob"} : {ln:"Newell's",vn:"Central",lg:m.nob,vg:m.rc,lk:"nob",vk:"rc"}; }
@@ -2086,6 +2185,10 @@ function records(list, s){
   const soloOf = (st.of || st.era) && !(st.ids || st.anio || st.q || st.am || st.c || st.dec || st.loc.size || st.res.size);
   const corteTxt = [st.of?"oficiales":"", st.era==="amateur"?"amateurismo":st.era==="pro"?"desde 1931":st.era==="afa"?"desde 1939":""].filter(Boolean).join(", ");
   const sfx = soloOf ? ` (${corteTxt})` : filtro ? " (en este recorte)" : "";
+  // con un período: "Vigente" solo si llega hasta hoy, y se avisa si la racha ya venía de antes
+  const antesDe = perCtx && cr.length ? filtrar().filter(m=>m.f<cr[0].f && conRes(m) && m.j).sort(chron).pop() : null;
+  const llega = !perCtx || !cr.length || !filtrar().some(m=>m.f>cr[cr.length-1].f);
+  const viene = (x,cond) => x.s===0 && antesDe && cond(antesDe) ? " · Ya venía de antes" : "";
   const out = [];
   const ofi = jug.filter(m=>m.am!=="Amistoso");
   const goleada = (club)=>{
@@ -2106,25 +2209,25 @@ function records(list, s){
   if(!rompe){
     const w = mejorRacha(dec,(m,c)=>m.g===c);
     if(w){
-      const a1=dec[w.s].a, a2=dec[w.e].a, vig = (!filtro||soloOf) && w.e===dec.length-1 && w.n>1;
+      const a1=dec[w.s].a, a2=dec[w.e].a, vig = llega && (!filtro||soloOf) && w.e===dec.length-1 && w.n>1;
       const otro = w.club==="RC"?"NOB":"RC", oR = racha(dec, m=>m.g===otro);
       const ig = w.n>1 ? otrasRachas(dec, m=>m.g===w.club, w.n, w.s).concat(oR && oR.n===w.n ? otrasRachas(dec, m=>m.g===otro, w.n, -1).map(x=>`${NOM[otro]} ${x}`) : []) : [];
       const cj = cr.filter(conRes), rJ = c => (racha(cj, m=>m.g===c)||{n:0}).n, mios = rJ(w.club), otros = rJ(otro);
       const notaSJ = mios>w.n || otros>w.n ? ` · Sumando los ganados sin jugarse: ${NOM[w.club]} ${mios}${otros>=w.n?`, ${NOM[otro]} ${otros}`:""}` : "";
-      out.push({t:w.club==="RC"?"rc":"nob",k:"Racha ganadora más larga"+sfx,v:String(w.n),u:w.n===1?"clásico ganado":"clásicos seguidos",d:`${NOM[w.club]} · ${a1===a2?a1:a1+" a "+a2}${ig.length?` · Igualada con ${ig.join(", ")}`:""}${notaSJ}`,flag:vig?"Vigente":"",ls:dec.slice(w.s,w.e+1),asc:true});
+      out.push({t:w.club==="RC"?"rc":"nob",k:"Racha ganadora más larga"+sfx,v:String(w.n),u:w.n===1?"clásico ganado":"clásicos seguidos",d:`${NOM[w.club]} · ${a1===a2?a1:a1+" a "+a2}${ig.length?` · Igualada con ${ig.join(", ")}`:""}${notaSJ}${viene(w,m=>m.g===w.club)}`,flag:vig?"Vigente":"",ls:dec.slice(w.s,w.e+1),asc:true});
     }
     const u = mejorRacha(dec,(m,c)=>m.g===c||m.g==="E");
     if(u){
-      const vig = (!filtro||soloOf) && u.e===dec.length-1 && u.n>1;
+      const vig = llega && (!filtro||soloOf) && u.e===dec.length-1 && u.n>1;
       const inv = c => m => m.g===c||m.g==="E", otroI = u.club==="RC"?"NOB":"RC", oI = racha(dec, inv(otroI));
       const igI = u.n>1 ? otrasRachas(dec, inv(u.club), u.n, u.s).concat(oI && oI.n===u.n ? otrasRachas(dec, inv(otroI), u.n, -1).map(x=>`${NOM[otroI]} ${x}`) : []) : [];
-      out.push({t:u.club==="RC"?"rc":"nob",k:"Invicto más largo"+sfx,v:String(u.n),u:"clásicos sin perder",d:`${NOM[u.club]} · desde ${mesAnio(dec[u.s])}${vig?"":" hasta "+dec[u.e].a}${igI.length?` · Igualado con ${igI.join(", ")}`:""}`,flag:vig?"Vigente":"",ls:dec.slice(u.s,u.e+1),asc:true});
+      out.push({t:u.club==="RC"?"rc":"nob",k:"Invicto más largo"+sfx,v:String(u.n),u:"clásicos sin perder",d:`${NOM[u.club]} · desde ${mesAnio(dec[u.s])}${vig?"":" hasta "+dec[u.e].a}${igI.length?` · Igualado con ${igI.join(", ")}`:""}${viene(u,inv(u.club))}`,flag:vig?"Vigente":"",ls:dec.slice(u.s,u.e+1),asc:true});
     }
   }
   const ult = cr[cr.length-1];
   if(ult){
     const L = localDe(ult);
-    out.push({t:ult.g==="RC"?"rc":ult.g==="NOB"?"nob":"neu",k:soloOf?`Último clásico (${corteTxt})`:filtro?"Último del recorte":"Último clásico",v:ult.j?`${L.lg}–${L.vg}`:"—",u:ult.g==="RC"?"ganó Central":ult.g==="NOB"?"ganó Newell's":ult.g==="E"?"empate":"sin resultado",d:[etiqueta(ult),ult.c,ult.fx].filter(Boolean).join(" · "),p:ult});
+    out.push({t:ult.g==="RC"?"rc":ult.g==="NOB"?"nob":"neu",k:soloOf?`Último clásico (${corteTxt})`:filtro?"Último del recorte":perCtx?"Último del período":"Último clásico",v:ult.j?`${L.lg}–${L.vg}`:"—",u:ult.g==="RC"?"ganó Central":ult.g==="NOB"?"ganó Newell's":ult.g==="E"?"empate":"sin resultado",d:[etiqueta(ult),ult.c,ult.fx].filter(Boolean).join(" · "),p:ult});
   }
   if(s.jug) out.push({t:"neu",k:"Promedio de gol",v:fmt2(s.prom),u:"goles por clásico",d:`${fmt(s.grc+s.gnob)} goles en ${fmt(s.jug)} partido${s.jug===1?"":"s"} jugado${s.jug===1?"":"s"}`,ls:jug});
   return out;
@@ -2207,7 +2310,7 @@ function buildCols(){
     const i=+b.dataset.i;
     b.addEventListener("pointerenter",e=>{ if(e.pointerType==="mouse") selDec(i,false); });
     b.addEventListener("focus",()=>selDec(i,false));
-    b.addEventListener("click",()=>{ if(decSel===i && stickySel){ const d=decState[i]; const ms=filtrar().filter(m=>m._dec===d.dec); if(ms.length) shAbrir({t:"l", k:regL(`Los clásicos de ${decTxt(d.dec)}`,"",ms,true)}); } else selDec(i,true); });
+    b.addEventListener("click",()=>{ if(decSel===i && stickySel){ const d=decState[i]; enSec("decadas", l=>{ const ms=l.filter(m=>m._dec===d.dec); if(ms.length) shAbrir({t:"l", k:regL(`Los clásicos de ${decTxt(d.dec)}`,"",ms,true)}); }); } else selDec(i,true); });
   });
   cols.addEventListener("pointerleave",e=>{ if(e.pointerType==="mouse" && !stickySel) selDec(null,false); });
   cols.addEventListener("focusout",e=>{ if(!cols.contains(e.relatedTarget) && !stickySel) selDec(null,false); });
@@ -2233,7 +2336,7 @@ function renderDecadas(s){
     sn.style.bottom = (50-h-d.nob*u)+"%"; sn.style.height = (d.nob*u)+"%";
     vr.style.bottom = `calc(${50+h+d.rc*u}% + 4px)`; vr.textContent = d.rc||"";
     vn.style.top = `calc(${50+h+d.nob*u}% + 4px)`; vn.textContent = d.nob||"";
-    b.setAttribute("aria-label", d.t ? `Década de ${d.dec}: ${d.t} clásicos. Central ${d.rc}, empates ${d.e}, Newell's ${d.nob}` : `Década de ${d.dec}: sin partidos en este recorte`);
+    b.setAttribute("aria-label", d.t ? `Década de ${d.dec}: ${d.t} clásicos. Central ${d.rc}, empates ${d.e}, Newell's ${d.nob}` : `Década de ${d.dec}: sin partidos en estos partidos`);
   });
   $$("#dom span").forEach((el,i)=>{
     const d=arr[i]; el.className = !d.t ? "" : d.rc>d.nob ? "d-rc" : d.nob>d.rc ? "d-nob" : "d-e";
@@ -2265,7 +2368,7 @@ function renderReadout(){
   const mx = Math.max(1,d.rc,d.e,d.nob);
   const row=(lab,cls,v,col)=>`<div class="ro-row"><span class="${cls}">${lab}</span><span class="num ${cls}">${v}</span><span class="bar"><i style="width:${v/mx*100}%;background:${col}"></i></span></div>`;
   let ver;
-  if(!d.t) ver = "Sin partidos en este recorte.";
+  if(!d.t) ver = "Sin partidos en estos partidos.";
   else if(d.rc>d.nob) ver = `<b class="rc-t">Dominó Central</b> por ${d.rc-d.nob}.`;
   else if(d.nob>d.rc) ver = `<b class="nob-t">Dominó Newell's</b> por ${d.nob-d.rc}.`;
   else ver = `<b>Mano a mano</b>: igualados en victorias.`;
@@ -2277,7 +2380,7 @@ function renderReadout(){
 /* ── Render: récords ── */
 function renderRecords(s){
   const el = $("#recs");
-  if(!s.records.length){ el.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Sin récords</b>No hay partidos en este recorte.</div>`; return; }
+  if(!s.records.length){ el.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Sin récords</b>No hay partidos en estos partidos.</div>`; return; }
   el.innerHTML = s.records.map(r=>`<article class="rec rec-${r.t} stripe${r.flag?" hf":""}${r.p||r.ls?" tapc":""}"${r.p?attrP(r.p):r.ls?attrL(r.k, r.d, r.ls, r.asc):""}>${r.p||r.ls?GO:""}
     ${r.flag?`<span class="flag">${esc(r.flag)}</span>`:""}
     <span class="rk">${esc(r.k)}</span>
@@ -2293,7 +2396,7 @@ function renderGoleadores(s){
   const all = s.gol.rc.concat(s.gol.nob);
   const mx = Math.max(1,...all.map(x=>x[1]));
   const html = (arr,club)=> arr.length ? arr.map((x,i)=>`<button type="button" class="srow" data-jug="${esc((club==="Central"?"RC":"NOB")+"|"+x[0])}" aria-label="${esc(x[0])}, ${x[1]} goles. Ver ficha"><span class="pos">${i+1}</span><span class="who"><span class="nm">${esc(x[0])}</span><span class="tr"><i style="width:${x[1]/mx*100}%"></i></span></span><span class="gl">${x[1]}</span></button>`).join("")
-    : `<div class="sc-empty">Sin goles de ${club} registrados en este recorte.</div>`;
+    : `<div class="sc-empty">Sin goles de ${club} registrados en estos partidos.</div>`;
   const mas = arr=> arr.mas ? `<div class="sc-more">y ${arr.mas} jugador${arr.mas===1?"":"es"} más con ${arr.masV} gol${arr.masV===1?"":"es"}</div>` : "";
   $("#scRc").innerHTML = html(s.gol.rc,"Central")+mas(s.gol.rc);
   $("#scNob").innerHTML = html(s.gol.nob,"Newell's")+mas(s.gol.nob);
@@ -2304,7 +2407,7 @@ function renderGoleadores(s){
 /* ── Render: ámbitos ── */
 function renderAmbitos(s){
   const b = $("#ambBody");
-  if(!s.ambitos.length){ b.innerHTML = `<tr><td colspan="7" class="empty">Sin partidos en este recorte.</td></tr>`; return; }
+  if(!s.ambitos.length){ b.innerHTML = `<tr><td colspan="7" class="empty">Sin partidos en estos partidos.</td></tr>`; return; }
   b.innerHTML = s.ambitos.map(a=>{
     const x = Math.max(0,a.pj-a.rc-a.e-a.nob);
     return `<tr class="r">
@@ -2423,16 +2526,15 @@ function descFiltro(){
 /* ── Render general ── */
 function render(anim=true){
   const list = filtrar();
-  const s = usarResumen() ? desdeResumen() : calcular(list);
   const f = hayFiltro();
-  renderPortada(); renderBalance(s); renderCarrera(list); renderDecadas(s); renderRecords(s); renderCuriosidades(list); renderGoleadores(s); renderAmbitos(s);
+  renderPortada(); Object.keys(SECS).forEach(id=>pintarSec(id, list));
   marcarOficiales();
   renderTabla(list, anim);
   // contador
   $("#counter").innerHTML = `<b>${fmt(list.length)}</b> ${list.length===1?"partido":"partidos"}${f?` de ${fmt(DATA.length)}`:(COMPLETO?"":` cargados de ${fmt(RESUMEN.pj)}`)}`;
   $$("[data-clear]").forEach(b=>b.disabled=!f);
   // etiquetas de recorte
-  $$("[data-cut]").forEach(t=>{ t.textContent = f ? `Recorte: ${fmt(list.length)} partido${list.length===1?"":"s"}` : "Historial completo"; t.classList.toggle("on",f); });
+  $$("[data-cut]").forEach(t=>{ t.textContent = f ? `Recorte: ${fmt(list.length)} partido${list.length===1?"":"s"}` : ""; t.classList.toggle("on",f); });
   $("#cutbar").classList.toggle("on", f);
   $("#cutTxt").innerHTML = f ? `<b>${fmt(list.length)}</b> · ${esc(descFiltro())} · de ${fmt(DATA.length)} clásicos` : "";
   // aviso de datos incompletos
@@ -2480,7 +2582,7 @@ function initControles(){
     }));
   });
   $$("[data-clear]").forEach(b=>b.addEventListener("click",()=>{
-    Object.assign(st,{ids:null,idsT:"",era:"",anio:"",q:"",of:false,am:"",c:"",dec:"",lim:50}); st.loc.clear(); st.res.clear();
+    perBorrar(); Object.assign(st,{ids:null,idsT:"",era:"",anio:"",q:"",of:false,am:"",c:"",dec:"",lim:50}); st.loc.clear(); st.res.clear();
     $("#q").value=""; $("#fAm").value=""; $("#fC").value=""; $("#fDec").value=""; $("#fAnio").value="";
     $$(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
     cambio();
@@ -2529,6 +2631,7 @@ function marcarOficiales(){
 /* ── La carrera ── */
 let carState = null;
 function renderCarrera(list){
+  const delH = perCtx ? "de este período" : "del historial";
   const plot = $("#carPlot"), yrs = $("#carYrs"), facts = $("#carFacts");
   const cr = list.filter(conRes).sort(chron);
   if(cr.length<2){ carState=null; plot.innerHTML = `<div class="empty"><b>Sin carrera</b>Hacen falta al menos 2 partidos con resultado.</div>`; yrs.innerHTML=""; facts.innerHTML=""; return; }
@@ -2556,20 +2659,20 @@ function renderCarrera(list){
     <span class="car-lab t rc-t">▲ Manda Central</span><span class="car-lab b nob-t">▼ Manda Newell's</span>
     <div class="car-dot" id="carDot"></div><div class="car-tip" id="carTip"></div>`;
   yrs.innerHTML = labs; carYrsAjustar();
-  plot.setAttribute("aria-label", `Gráfico de la carrera del historial: hoy ${d>0?"Central +"+d:d<0?"Newell's +"+(-d):"igualados"}. Usá las flechas para recorrerlo.`);
-  carState = {cr, pts, n, X, Y, W, H, i:null};
+  plot.setAttribute("aria-label", `Gráfico de la carrera ${delH}: ${perCtx?"al final":"hoy"} ${d>0?"Central +"+d:d<0?"Newell's +"+(-d):"igualados"}. Usá las flechas para recorrerlo.`);
+  carState = {per:perCtx, cr, pts, n, X, Y, W, H, i:null};
   // datos
   const fin = Math.sign(d), F=[];
   if(fin){
     let since=null; for(let i=1;i<=n;i++){ if(Math.sign(pts[i])===fin && Math.sign(pts[i-1])!==fin) since=i; }
     const club = fin>0?"Central":"Newell's", cls = fin>0?"rc-t":"nob-t";
-    F.push(`<div class="fact${since?" tap":""}"${since?attrL(`Desde que ${club} pasó al frente`, `Desde el ${cr[since-1].fx}`, cr.slice(since-1), true):""}><span class="fn ${cls}">+${Math.abs(d)}</span><p><b>${club} lidera el historial</b>${since?` desde el clásico del ${cr[since-1].fx}`:""}.</p>${since?GO:""}</div>`);
-  } else F.push(`<div class="fact"><span class="fn emp-t">0</span><p><b>Historial igualado</b> en este recorte.</p></div>`);
+    F.push(`<div class="fact${since?" tap":""}"${since?attrL(`Desde que ${club} pasó al frente`, `Desde el ${cr[since-1].fx}`, cr.slice(since-1), true):""}><span class="fn ${cls}">+${Math.abs(d)}</span><p><b>${club} ${perCtx?"terminó adelante":"lidera el historial"}</b>${since?` desde el clásico del ${cr[since-1].fx}`:""}.</p>${since?GO:""}</div>`);
+  } else F.push(`<div class="fact"><span class="fn emp-t">0</span><p><b>${perCtx?"Igualados":"Historial igualado"}</b> en estos partidos.</p></div>`);
   const pMax = Math.max(...pts), pMin = Math.min(...pts), iMax = pts.indexOf(pMax), iMin = pts.indexOf(pMin);
   if(pMax>0) F.push(`<div class="fact tap"${attrP(cr[iMax-1])}><span class="fn rc-t">+${pMax}</span><p><b>Máxima ventaja de Central</b>, alcanzada en ${mesAnio(cr[iMax-1])}.</p>${GO}</div>`);
   if(pMin<0) F.push(`<div class="fact tap"${attrP(cr[iMin-1])}><span class="fn nob-t">+${-pMin}</span><p><b>Máxima ventaja de Newell's</b>, alcanzada en ${mesAnio(cr[iMin-1])}.</p>${GO}</div>`);
   let cambios=0; const camLs=[]; for(let i=2;i<=n;i++){ const a=Math.sign(pts[i-1]), b=Math.sign(pts[i]); if(a && b && a!==b){ cambios++; camLs.push(cr[i-1]); } else if(!a && i>1){ const pa=Math.sign(pts[i-2]); if(pa && b && pa!==b){ cambios++; camLs.push(cr[i-1]); } } }
-  F.push(`<div class="fact${cambios?" tap":""}"${attrL("Partidos en que cambió el líder", "Después de cada uno, el historial pasó a manos del otro", camLs, true)}><span class="fn">${cambios}</span><p><b>${cambios===1?"Vez":"Veces"} que cambió el líder</b> del historial.</p>${cambios?GO:""}</div>`);
+  F.push(`<div class="fact${cambios?" tap":""}"${attrL("Partidos en que cambió el líder", perCtx ? "Después de cada uno pasó adelante el otro" : "Después de cada uno, el historial pasó a manos del otro", camLs, true)}><span class="fn">${cambios}</span><p><b>${cambios===1?"Vez":"Veces"} que cambió el líder</b> ${delH}.</p>${cambios?GO:""}</div>`);
   facts.innerHTML = F.join("");
 }
 /* Años del eje: si dos quedan pegados (pasa en celular con las décadas de pocos partidos),
@@ -2596,7 +2699,7 @@ function carMostrar(i){
   const dot=$("#carDot"), tip=$("#carTip");
   dot.style.left = xp+"px"; dot.style.top = yp+"px";
   const est = v>0?`<span class="rc-t">Central +${v}</span>`:v<0?`<span class="nob-t">Newell's +${-v}</span>`:`<span class="emp-t">Igualados</span>`;
-  tip.innerHTML = `<b>${esc(etiqueta(m))}</b>${esc(m.fx)}<br>Historial: ${est}`;
+  tip.innerHTML = `<b>${esc(etiqueta(m))}</b>${esc(m.fx)}<br>${c.per?"En este período":"Historial"}: ${est}`;
   const tw = Math.min(240, tip.offsetWidth||200);
   tip.style.left = Math.max(tw/2, Math.min(r.width-tw/2, xp))+"px";
   tip.style.top = (yp > r.height/2 ? Math.max(0, yp-tip.offsetHeight-14) : yp+14)+"px";
@@ -2621,7 +2724,7 @@ function initCarrera(){
 
 /* ── Curiosidades ── */
 function decTxt(d){ return `${d}–${String(d+9).slice(2)}`; }
-let curSel = null; // índices que se están mostrando
+let curOrd = [], curN = 4, curSel = null; // índices que se están mostrando
 function curiosidadesDe(list){
   const jug = list.filter(m=>m.j && conRes(m));
   const cr = list.slice().sort(chron);
@@ -2709,13 +2812,12 @@ function curiosidadesDe(list){
 function renderCuriosidades(list, otras){
   const el = $("#curs"), btn = $("#curMas");
   const C = curiosidadesDe(list);
-  if(!C.length){ el.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Sin datos</b>No hay partidos jugados en este recorte.</div>`; if(btn) btn.hidden=true; return; }
-  const N = 8;
-  let idx = mezclar(C.map((_,i)=>i));
-  if(otras && curSel){ const nuevos = idx.filter(i=>!curSel.includes(i)); idx = nuevos.concat(idx.filter(i=>curSel.includes(i))); }
-  curSel = idx.slice(0, N);
+  if(!C.length){ el.innerHTML = `<div class="empty" style="grid-column:1/-1"><b>Sin datos</b>No hay partidos jugados en estos partidos.</div>`; if(btn) btn.hidden=true; return; }
+  // arranca con 4, al azar; «Ver más» suma de a 4 sin mover las que ya están
+  if(otras && curOrd.length===C.length) curN += 4; else { curOrd = mezclar(C.map((_,i)=>i)); curN = 4; }
+  curSel = curOrd.slice(0, curN);
   el.innerHTML = curSel.map(i=>{ const c=C[i], g=c.go; const at = !g ? "" : g.p ? attrP(g.p) : g.jug ? attrJ(g.jug) : g.gl ? attrG("Todos los goleadores", g.gl) : attrL(`${c.k}: ${c.v}`, sinTags(c.p), g.ls, g.asc); return `<article class="cur ${c.cls}${at?" tapc":""}"${at}><span class="ck2">${c.k}</span><span class="cv">${c.v}</span><p>${c.p}</p>${SHR(`${c.k}: ${sinTags(c.v)}. ${sinTags(c.p)}`)}${at?GO:""}</article>`; }).join("");
-  if(btn){ btn.hidden = C.length<=N; btn.textContent = `Ver otras curiosidades · hay ${C.length}`; }
+  if(btn){ btn.hidden = curN>=C.length; btn.textContent = `Ver más · ${curSel.length} de ${C.length}`; }
 }
 
 /* ── Tu clásico ── */
@@ -2945,10 +3047,10 @@ function dibujarTrivia(){
    ══════════════════════════════════════════════════════════════ */
 const REG = new Map(); let regN = 0;
 const sinTags = s => String(s??"").replace(/<[^>]*>/g,"");
-function regL(t, sub, ms, asc){ const k = "l"+(++regN); REG.set(k,{t:sinTags(t), sub:sinTags(sub||""), ids:ms.map(m=>m._id), asc:!!asc}); return k; }
+function regL(t, sub, ms, asc){ const k = "l"+(++regN); REG.set(k,{t:conPer(sinTags(t)), sub:sinTags(sub||""), ids:ms.map(m=>m._id), asc:!!asc}); return k; }
 const attrL = (t,sub,ms,asc) => ms && ms.length ? ` data-l="${regL(t,sub,ms,asc)}" tabindex="0" role="button"` : "";
 const attrP = m => m ? ` data-p="${m._id}" tabindex="0" role="button"` : "";
-function regG(t, ms){ const k = "g"+(++regN); REG.set(k,{t, ids:ms.map(m=>m._id)}); return k; }
+function regG(t, ms){ const k = "g"+(++regN); REG.set(k,{t:conPer(t), ids:ms.map(m=>m._id)}); return k; }
 const attrG = (t,ms) => ms && ms.length ? ` data-gl="${regG(t,ms)}" tabindex="0" role="button"` : "";
 const attrJ = k => k ? ` data-jug="${esc(k)}" tabindex="0" role="button"` : "";
 const GO = `<span class="go" aria-hidden="true">›</span>`;
@@ -3040,7 +3142,7 @@ function vistaLista(v){
     $("#shToda",b).addEventListener("click",()=>{
       Object.assign(st,{q:"",of:false,era:"",am:"",c:"",dec:"",anio:"",lim:50}); st.loc.clear(); st.res.clear();
       $("#q").value=""; $("#fAm").value=""; $("#fC").value=""; $("#fDec").value=""; $("#fAnio").value=""; $$(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
-      st.ids = new Set(R.ids); st.idsT = R.t;
+      perBorrar(); st.ids = new Set(R.ids); st.idsT = R.t;
       SH.foco = null; shCerrar(); cambio();
       setTimeout(()=>$("#balance").scrollIntoView({behavior:RM.matches?"auto":"smooth"}), 60);
     });
@@ -3143,7 +3245,7 @@ function vistaJugador(v){
     $("#shToda",b).addEventListener("click",()=>{
       Object.assign(st,{q:"",of:false,era:"",am:"",c:"",dec:"",anio:"",lim:50}); st.loc.clear(); st.res.clear();
       $("#q").value=""; $("#fAm").value=""; $("#fC").value=""; $("#fDec").value=""; $("#fAnio").value=""; $$(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));
-      st.ids = new Set(ms.map(m=>m._id)); st.idsT = `Clásicos con goles de ${o.j}`;
+      perBorrar(); st.ids = new Set(ms.map(m=>m._id)); st.idsT = `Clásicos con goles de ${o.j}`;
       SH.foco = null; shCerrar(); cambio();
       setTimeout(()=>$("#balance").scrollIntoView({behavior:RM.matches?"auto":"smooth"}), 60);
     });
@@ -3169,12 +3271,13 @@ document.addEventListener("keydown", e=>{
 
 /* ── Marcar como tocables los datos que se dibujan solos ── */
 function decorar(){
-  const list = filtrar();
-  const rc = porG(list,"RC"), nob = porG(list,"NOB"), e = porG(list,"E");
   const lp = listaPortada();
   setL($("#hRc"), "Clásicos que ganó Central", "", porG(lp,"RC"));
   setL($("#hNob"), "Clásicos que ganó Newell's", "", porG(lp,"NOB"));
   setL($("#hE"), "Clásicos empatados", "", porG(lp,"E"));
+}
+function decorarBalance(list){
+  const rc = porG(list,"RC"), nob = porG(list,"NOB"), e = porG(list,"E");
   setL($(".bal-total"), "Todos los clásicos", st.ids?st.idsT:"", list);
   setL($(".kpi-rc"), "Clásicos que ganó Central", "", rc);
   setL($(".kpi-e"), "Clásicos empatados", "", e);
@@ -3182,11 +3285,15 @@ function decorar(){
   setL($("#sRc"), "Clásicos que ganó Central", "", rc);
   setL($("#sE"), "Clásicos empatados", "", e);
   setL($("#sNob"), "Clásicos que ganó Newell's", "", nob);
+  setL($("#gRc"), "Clásicos con goles de Central", "", list.filter(m=>m.j&&m.rc>0));
+  setL($("#gNob"), "Clásicos con goles de Newell's", "", list.filter(m=>m.j&&m.nob>0));
+}
+function decorarGoleadores(list){
   const golesDe = club => new Set(list.flatMap(m=>(club==="RC"?m.grc:m.gnob).filter(g=>!g.ag&&g.j).map(g=>g.j))).size;
   [["#verGolRC","RC"],["#verGolNOB","NOB"]].forEach(([id,club])=>{ const b=$(id); if(!b) return; b.dataset.gl = regG("Todos los goleadores", list); b.dataset.club = club; $(".n",b).textContent = golesDe(club); });
   [["#scRc","RC"],["#scNob","NOB"]].forEach(([id,club])=>{ const el=$(`${id} .sc-more`); if(el){ el.dataset.gl = regG("Todos los goleadores", list); el.dataset.club = club; el.tabIndex=0; el.setAttribute("role","button"); el.classList.add("tap"); el.textContent += " · ver todos"; } });
-  setL($("#gRc"), "Clásicos con goles de Central", "", list.filter(m=>m.j&&m.rc>0));
-  setL($("#gNob"), "Clásicos con goles de Newell's", "", list.filter(m=>m.j&&m.nob>0));
+}
+function decorarDecadas(list){
   // décadas: datos destacados
   if(decState){
     const conP = decState.filter(d=>d.t), fs = $$("#facts .fact");
@@ -3200,6 +3307,8 @@ function decorar(){
   $$("#decLabs > span").forEach((sp,i)=>{ const d = decsTodas[i]; setL(sp, `Los clásicos de ${decTxt(d)}`, "", list.filter(m=>m._dec===d), true); sp.setAttribute("aria-label", `Ver los clásicos de ${decTxt(d)}`); });
   $$("#dom > span").forEach((sp,i)=>{ const d = decsTodas[i]; const ms = list.filter(m=>m._dec===d); if(ms.length){ sp.dataset.l = regL(`Los clásicos de ${decTxt(d)}`, "", ms, true); sp.style.cursor="pointer"; } else sp.removeAttribute("data-l"); });
   renderAnios(list);
+}
+function decorarAmbitos(list){
   // ámbitos
   $$("#ambBody tr.r").forEach(tr=>{
     const am = $(".an",tr).textContent, ms = list.filter(m=>(m.am||"Sin dato")===am);
@@ -3210,9 +3319,88 @@ function decorar(){
     setL($(".an",tr), `Ámbito: ${am}`, "", ms);
   });
 }
-function decorarReadout(){
+/* Las secciones que se recalculan: [palabra, lleva caja, cómo se dibuja].
+   La caja es siempre igual o no está: Décadas ya va por época, y en Curiosidades y Cábalas pocos partidos no dicen nada. */
+const cuenta = l => usarResumen() ? desdeResumen() : calcular(l);
+const SECS = {
+  balance:     ["Balance de", 1, l=>{ renderBalance(cuenta(l)); decorarBalance(l); }],
+  carrera:     ["La carrera de", 1, l=>renderCarrera(l)],
+  adn:         ["ADN de", 1, l=>renderAdn(l)],
+  decadas:     ["Décadas de", 0, l=>{ renderDecadas(cuenta(l)); decorarDecadas(l); }],
+  records:     ["Récords de", 1, l=>renderRecords(cuenta(l))],
+  ultima:      ["La última vez en", 1, l=>renderUltima(l)],
+  curiosidades:["Curiosidades de", 0, l=>renderCuriosidades(l)],
+  cabalas:     ["Cábalas de", 0, l=>renderCabalas(l)],
+  decisivos:   ["Goles que valieron en", 1, l=>renderDecisivos(l)],
+  torneos:     ["Torneos de", 1, l=>renderTorneos(l)],
+  canchas:     ["Canchas de", 1, l=>renderCanchas(l)],
+  ambito:      ["Ámbitos de", 1, l=>{ renderAmbitos(cuenta(l)); decorarAmbitos(l); }],
+  goleadores:  ["Goleadores de", 1, l=>{ renderGoleadores(cuenta(l)); decorarGoleadores(l); }],
+};
+function pintarSec(id, base){
+  const env = $(`#${id} .ps-env`); if(env) env.classList.toggle("on", !!PER[id]); // antes de dibujar: cambia el ancho
+  enSec(id, l=>{ SECS[id][2](l); marcarSec(id, l); }, base); }
+/* «Récords de» + período: Récords de los últimos 20 / Récords entre 1940 y 1949 / Récords de 1986 */
+function perTit(pal, k){
+  if(k[0]==="u") return `${pal} los ${perTxt(k)}`;
+  const [a,b] = k.slice(1).split("-"); return a===b ? `${pal} ${a}` : `${pal.replace(/ (de|en)$/,"")} entre ${a} y ${b}`;
+}
+function marcarSec(id, l){
+  const ps = $(`#${id} .ps`); if(!ps) return;
+  const k = PER[id]||"", rango = k[0]==="a", f = $("form",ps), m = $(".ps-m",ps), o = l.slice().sort(chron);
+  ps.classList.toggle("on", !!k);
+  $$("[data-ps]",ps).forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.ps===k)));
+  $("[data-ps='']",ps).textContent = hayFiltro() ? "Todo el recorte" : "Toda la historia";
+  const e = $("[data-pse]",ps); e.setAttribute("aria-pressed", String(rango)); e.textContent = rango ? perTxt(k).replace(/^a/,"A") : "Entre dos años";
+  if(rango){ const [a,b] = k.slice(1).split("-"); f.hidden = false; f.d.value = a; f.h.value = b; }
+  else { f.hidden = true; f.reset(); }
+  $(".dcs",ps).hidden = f.hidden;
+  $$("[data-dc]",ps).forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dc===k)));
+  const x = $(".ps-x",ps); x.hidden = !k; x.textContent = hayFiltro() ? "✕ Volver a todo el recorte" : "✕ Volver a toda la historia";
+  e.setAttribute("aria-expanded", String(!f.hidden));
+  m.classList.remove("mal");
+  $(".ps-tt",ps).textContent = !k ? "" : perTit(SECS[id][0], k);
+  m.textContent = !k ? "" : o.length ? `${plural(o.length,"clásico")}, ${o.length===1?`el ${o[0].fx}`:`del ${o[0].fx} al ${o[o.length-1].fx}`}.` : "No hubo clásicos.";
+}
+/* Botones de década, para no tener que escribir los años */
+function decBtns(visible){
+  const an = DATA.map(m=>+m.a), A0 = Math.min(...an), A1 = Math.max(...an);
+  return `<div class="dcs" role="group" aria-label="O elegí una década"${visible?"":" hidden"}><span>O una década:</span>${decsTodas.filter(d=>d+9>=A0&&d<=A1).map(d=>`<button type="button" data-dc="a${Math.max(d,A0)}-${Math.min(d+9,A1)}" aria-pressed="false" aria-label="Década de ${d}">${d}</button>`).join("")}</div>`;
+}
+function initSecs(){
+  const an = DATA.map(m=>+m.a), A0 = Math.min(...an), A1 = Math.max(...an);
+  Object.entries(SECS).forEach(([id,[pal,caja]])=>{
+    const h = $(`#${id} .sec-head`); if(!h || !caja) return;
+    h.insertAdjacentHTML("afterend", `<div class="ps" role="group" aria-label="${pal}: elegí qué clásicos">
+      <span class="ps-t">${pal}:</span><button type="button" class="ps-b" data-ps="">Toda la historia</button>
+      <span class="ps-u"><span>Últimos clásicos:</span>${[5,10,20,50].map(n=>`<button type="button" class="ps-b" data-ps="u${n}" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</span>
+      <button type="button" class="ps-b" data-pse aria-expanded="false">Entre dos años</button>
+      <form novalidate hidden><label class="pz-c"><span>Desde el año</span><input name="d" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label><label class="pz-c"><span>Hasta el año</span><input name="h" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label><button class="pz-go">Ver</button></form>${decBtns()}
+      <div class="ps-r"><div><h3 class="ps-tt"></h3><p class="ps-m" aria-live="polite"></p></div><button type="button" class="ps-x" hidden></button></div></div>`);
+    const env = document.createElement("div"); env.className = "ps-env"; while(h.nextSibling) env.appendChild(h.nextSibling); h.after(env);
+    const ps = $(".ps",env), f = $("form",ps), m = $(".ps-m",ps);
+    const poner = k => { PER[id] = k; pintarSec(id); };
+    const volver = () => { poner(""); $("[data-ps='']",ps).focus({preventScroll:true}); }, dcs = $(".dcs",ps);
+    $$("[data-ps]",ps).forEach(b=>b.addEventListener("click",()=>poner(b.dataset.ps===PER[id] ? "" : b.dataset.ps)));
+    $$("[data-dc]",ps).forEach(b=>b.addEventListener("click",()=>b.dataset.dc===PER[id] ? volver() : poner(b.dataset.dc)));
+    $(".ps-x",ps).addEventListener("click", volver);
+    $("[data-pse]",ps).addEventListener("click",e=>{ if((PER[id]||"")[0]==="a") return volver(); f.hidden = dcs.hidden = !f.hidden; if(f.hidden && m.classList.contains("mal")){ m.textContent = ""; m.classList.remove("mal"); } e.currentTarget.setAttribute("aria-expanded", String(!f.hidden)); if(!f.hidden) f.d.focus({preventScroll:true}); });
+    [f.d,f.h].forEach(i=>i.addEventListener("input",()=>{ i.value = i.value.replace(/\D/g,""); if(i===f.d && i.value.length===4) f.h.focus(); }));
+    f.addEventListener("submit",e=>{
+      e.preventDefault(); let a = +f.d.value, b = +f.h.value;
+      const mal = (i,t) => { m.textContent = t; m.classList.add("mal"); i.focus(); };
+      if(!a) return mal(f.d,"Escribí desde qué año.");
+      if(!b) return mal(f.h,"Escribí hasta qué año.");
+      if(a>b) [a,b] = [b,a];
+      if(a<A0 || b>A1) return mal(+f.d.value<A0||+f.d.value>A1?f.d:f.h, `Los clásicos van de ${A0} a ${A1}.`);
+      document.activeElement.blur(); poner(`a${a}-${b}`);
+    });
+  });
+}
+const perBorrar = () => Object.keys(PER).forEach(k=>delete PER[k]);
+function decorarReadout(){ enSec("decadas", decorarReadoutDe); }
+function decorarReadoutDe(list){
   const ro = $("#readout"); if(!ro || !decState) return;
-  const list = filtrar();
   const ms = decSel==null ? list : list.filter(m=>m._dec===decState[decSel].dec);
   const t = decSel==null ? "Todos los clásicos" : `Los clásicos de ${decTxt(decState[decSel].dec)}`;
   const rows = $$(".ro-row",ro);
@@ -3266,7 +3454,7 @@ function aniosHTML(list){
 const HOY = new Date();
 const URL_SITIO = ((document.querySelector('meta[property="og:url"]')||{}).content || "").startsWith("http") ? document.querySelector('meta[property="og:url"]').content : location.href.split("#")[0];
 const ICO_SHR = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M3 9v4.5h10V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-const SHR = (txt, solo) => `<button type="button" class="shr${solo?" solo":""}" data-share="${esc(sinTags(txt))}" aria-label="Compartir: ${esc(sinTags(txt)).slice(0,80)}">${ICO_SHR}${solo?"":"Compartir"}</button>`;
+const SHR = (txt, solo) => `<button type="button" class="shr${solo?" solo":""}" data-share="${esc(conPer(sinTags(txt)))}" aria-label="Compartir: ${esc(sinTags(txt)).slice(0,80)}">${ICO_SHR}${solo?"":"Compartir"}</button>`;
 /* Link directo: lleva a la persona exactamente al dato compartido */
 const enc36 = ids => { const v=[...new Set(ids)].sort((a,b)=>a-b), out=[]; for(let i=0;i<v.length;){ let j=i; while(j+1<v.length && v[j+1]===v[j]+1) j++; out.push(j>i ? v[i].toString(36)+"-"+v[j].toString(36) : v[i].toString(36)); i=j+1; } return out.join("."); };
 const dec36 = str => String(str||"").split(".").flatMap(p=>{ const [a,b]=p.split("-").map(x=>parseInt(x,36)); if(isNaN(a)) return []; if(b==null||isNaN(b)) return [a]; const r=[]; for(let k=a;k<=b && r.length<3000;k++) r.push(k); return r; }).filter(i=>DATA[i]);
@@ -3295,7 +3483,8 @@ function linkDe(btn){
     else { const sc = btn.closest("[data-sec],section[id]"); if(sc) ver = "s:"+(sc.dataset.sec||sc.id); }
   }
   const contar = !ver || ver.startsWith("s:") ? [st.of?"of":"", st.era].filter(Boolean).join(".") : "";
-  const h = [ver?"ver="+encodeURIComponent(ver):"", contar?"contar="+contar:""].filter(Boolean).join("&");
+  const sp = ver.startsWith("s:") ? (btn.closest("section[id]")||{}).id : "", per = sp && PER[sp] ? `per=${sp}.${PER[sp]}` : "";
+  const h = [ver?"ver="+encodeURIComponent(ver):"", per, contar?"contar="+contar:""].filter(Boolean).join("&");
   return URL_SITIO.split("#")[0] + (h ? "#"+h : "");
 }
 function compartir(txt, link){
@@ -3307,6 +3496,8 @@ function compartir(txt, link){
 function abrirDesdeLink(){
   const cu = /[#&]contar=([\w.]+)/.exec(location.hash);
   if(cu){ const x = cu[1].split("."); st.of = x.includes("of"); st.era = x.find(k=>k!=="of" && ERAS[k]) || ""; cambio(); }
+  const pp = /[#&]per=(\w+)\.([\w-]+)/.exec(location.hash);
+  if(pp && SECS[pp[1]] && perVale(pp[2])){ PER[pp[1]] = pp[2]; pintarSec(pp[1]); }
   const m = /[#&]ver=([^&]+)/.exec(location.hash);
   if(!m){ if(cu) history.replaceState(null, "", location.pathname + location.search); return; }
   let ver = ""; try{ ver = decodeURIComponent(m[1]); }catch(e){ return; }
@@ -3322,7 +3513,9 @@ function abrirDesdeLink(){
 }
 document.addEventListener("click", e=>{
   const b = e.target.closest("[data-share]"); if(!b) return;
-  e.preventDefault(); e.stopImmediatePropagation(); compartir(b.dataset.share, linkDe(b));
+  e.preventDefault(); e.stopImmediatePropagation();
+  const sc = b.classList.contains("sec-shr") && b.closest("section[id]"), k = sc && PER[sc.id], p = k ? (k[0]==="u" ? `Los ${perTxt(k)}` : k.slice(1,5)===k.slice(6) ? `Clásicos del ${perTxt(k)}` : `Clásicos de ${perTxt(k)}`) : "";
+  compartir(p ? `${b.dataset.share}\n${p}` : b.dataset.share, linkDe(b));
 }, true);
 const diasDesde = m => { const p=String(m.f).split("-").map(Number); return Math.round((new Date(HOY.getFullYear(),HOY.getMonth(),HOY.getDate()) - new Date(p[0],p[1]-1,p[2]))/864e5); };
 function haceTxt(m){
@@ -3366,15 +3559,15 @@ function renderHoy(){
 let adnHecho = false;
 function renderAdn(list){
   const el = $("#adnOut"); if(!el) return;
-  if(!adnHecho){
-    const decs = [...new Set(ORDEN.map(m=>m._dec))].sort((a,b)=>a-b);
-    const todos = DATA.slice().sort(chron);
+  if(!adnHecho || perCtx){ // con un período se dibujan solo esos clásicos; sin período, todos
+    const todos = (perCtx ? list : DATA).slice().sort(chron);
+    const decs = [...new Set(todos.map(m=>m._dec))].sort((a,b)=>a-b);
     el.innerHTML = `<div class="adn">${decs.map(d=>{ const ms = todos.filter(m=>m._dec===d);
         return `<div class="adn-row"><span class="lab tap"${attrL(`Los clásicos de ${decTxt(d)}`,"",ms,true)}>${d}s</span><div class="adn-q">${ms.map(m=>`<i class="q q-${m.g}" data-p="${m._id}" data-id="${m._id}" title="${esc(dfecha(m)+" · "+etiqueta(m))}"></i>`).join("")}</div></div>`; }).join("")}
       <div class="adn-ley"><span><i class="q q-RC"></i>Ganó Central</span><span><i class="q q-E"></i>Empate</span><span><i class="q q-NOB"></i>Ganó Newell's</span><span><i class="q q--"></i>Sin resultado</span><span>Cada cuadradito es un clásico: tocalo.</span></div></div>`;
-    adnHecho = true;
+    adnHecho = !perCtx;
   }
-  const f = hayFiltro(), set = new Set(list.map(m=>m._id));
+  const f = hayFiltro() && !perCtx, set = new Set(list.map(m=>m._id));
   const box = $(".adn", el); box.classList.toggle("recorte", f);
   if(f) $$(".adn-q .q", el).forEach(q=>q.classList.toggle("off", !set.has(+q.dataset.id)));
 }
@@ -3404,24 +3597,25 @@ function renderUltima(list){
     ["Fue un amistoso", m=>m.am==="Amistoso"],
     ["Ganó el que perdía el historial", m=>{ const h=HIST.get(m._id); if(!h||m.g==="E") return false; const antes = h.d + (m.g==="RC"?-1:1); return (m.g==="RC"&&antes<0)||(m.g==="NOB"&&antes>0); }],
   ];
+  if(!jug.length){ el.innerHTML = `<div class="empty">No hay partidos jugados.</div>`; return; }
   el.innerHTML = `<div class="ult">${casos.map(([t,fn])=>{
     const m = jug.filter(fn).pop();
-    if(!m) return `<div class="ult-r nunca"><span class="q1">La última vez que… ${esc(t.toLowerCase())}</span><span class="q2">No pasó en este recorte</span></div>`;
+    if(!m) return ""; // lo que no pasó no se muestra
     const h = haceTxt(m), n = jug.filter(fn).length;
     return `<article class="ult-r tapc g-${m.g}"${attrP(m)}><span class="q1">${esc(t)}</span><span class="q2">${esc(etiqueta(m))}</span><span class="q3">${dfecha(m)} · ${esc(sinAnio(m.c)||m.c)} · <span class="tap"${attrL(`${t}: todas las veces`,"",jug.filter(fn))}>${plural(n,"vez","veces")}</span></span><span class="hace">${h.n}<small>${h.u}</small></span></article>`;
   }).join("")}</div>`;
 }
 
 /* ── Tabla agrupada (cábalas, torneos, canchas) ── */
-function tablaGrupo(el, grupos, titulo, limite){
-  const lim = el.dataset.todos==="1" ? grupos.length : (limite||grupos.length);
+function tablaGrupo(el, grupos, titulo, limite, paso){
+  const lim = paso ? Math.min(grupos.length, limite+paso*(+el.dataset.mas||0)) : el.dataset.todos==="1" ? grupos.length : (limite||grupos.length);
   el.innerHTML = `<div class="gt"><div class="gt-r h" aria-hidden="true"><span>${titulo}</span><span class="c" style="font-family:inherit;font-size:inherit">PJ</span><span class="c rc-t" style="font-family:inherit;font-size:inherit">RC</span><span class="c" style="font-family:inherit;font-size:inherit">E</span><span class="c nob-t" style="font-family:inherit;font-size:inherit">NOB</span><span></span></div>
     ${grupos.slice(0,lim).map(g=>{ const r=porG(g.ms,"RC"), e=porG(g.ms,"E"), n=porG(g.ms,"NOB"), t=r.length+e.length+n.length||1;
       return `<div class="gt-r"><span class="n tap"${attrL(g.t,g.sub||"",g.ms,g.asc)}>${esc(g.lab)}${g.sub?`<small>${esc(g.sub)}</small>`:""}</span>
         <span class="c tap"${attrL(g.t,"",g.ms,g.asc)}>${g.ms.length}</span><span class="c rc-t${r.length?" tap":""}"${attrL(`${g.t}: ganó Central`,"",r,g.asc)}>${r.length}</span><span class="c emp-t${e.length?" tap":""}"${attrL(`${g.t}: empates`,"",e,g.asc)}>${e.length}</span><span class="c nob-t${n.length?" tap":""}"${attrL(`${g.t}: ganó Newell's`,"",n,g.asc)}>${n.length}</span>
         <span class="bar" role="img" aria-label="Central ${r.length}, empates ${e.length}, Newell's ${n.length}"><i style="width:${r.length/t*100}%;background:var(--rc-azul)"></i><i style="width:${e.length/t*100}%;background:var(--emp)"></i><i style="width:${n.length/t*100}%;background:var(--nob-rojo)"></i></span></div>`; }).join("")}</div>
-    ${grupos.length>lim?`<div class="gt-more"><button type="button" class="btn" data-todos>Ver los ${grupos.length}</button></div>`:""}`;
-  const b = $("[data-todos]", el); if(b) b.addEventListener("click",()=>{ el.dataset.todos="1"; tablaGrupo(el, grupos, titulo, limite); });
+    ${grupos.length>lim?`<div class="gt-more"><button type="button" class="btn" data-todos>${paso ? `Ver más · ${lim} de ${grupos.length}` : `Ver los ${grupos.length}`}</button></div>`:""}`;
+  const b = $("[data-todos]", el), sec = (el.closest("section[id]")||{}).id; if(b) b.addEventListener("click",()=>{ el.dataset.todos="1"; el.dataset.mas = (+el.dataset.mas||0)+1; enSec(sec, ()=>tablaGrupo(el, grupos, titulo, limite, paso)); const o = $("[data-todos]",el); if(o) o.focus({preventScroll:true}); });
 }
 function agrupar(list, keyFn, labFn){
   const mp = new Map();
@@ -3442,10 +3636,10 @@ function renderCabalas(list){
     local:["Quién era local", m=>m.sede==="N"?"N":m.loc, k=>({lab:k==="RC"?"Local Central":k==="NOB"?"Local Newell's":"Neutral", t:k==="RC"?"Clásicos con Central de local":k==="NOB"?"Clásicos con Newell's de local":"Clásicos en cancha neutral"}), (a,b)=>b.ms.length-a.ms.length],
   };
   const [tit, key, lab, ord] = dims[cabDim];
-  const gs = agrupar(jug, key, lab).sort(ord).map(g=>{ const r=porG(g.ms,"RC").length, n=porG(g.ms,"NOB").length; return {...g, sub: r>n?`Cábala canalla · +${r-n}`:n>r?`Cábala leprosa · +${n-r}`:"Pareja"}; });
+  const gs = agrupar(jug, key, lab).sort(ord).map(g=>{ const r=porG(g.ms,"RC").length, n=porG(g.ms,"NOB").length; return {...g, sub: r>n?`Cábala canalla · +${r-n}`:n>r?`Cábala leprosa · +${n-r}`:"Pareja", fza:Math.abs(r-n)}; }).sort((a,b)=>b.fza-a.fza);
   el.innerHTML = `<div class="gt-chips" role="group" aria-label="Elegí la cábala">${Object.entries(dims).map(([k,d])=>`<button type="button" class="chip" data-cab="${k}" aria-pressed="${k===cabDim}">${d[0]}</button>`).join("")}</div><div id="cabT"></div>`;
-  tablaGrupo($("#cabT",el), gs, tit);
-  $$("[data-cab]",el).forEach(b=>b.addEventListener("click",()=>{ cabDim=b.dataset.cab; renderCabalas(filtrar()); }));
+  tablaGrupo($("#cabT",el), gs, tit, 4, 4);
+  $$("[data-cab]",el).forEach(b=>b.addEventListener("click",()=>{ cabDim=b.dataset.cab; enSec("cabalas", renderCabalas); }));
 }
 
 /* ── Goles que valieron un clásico ── */
@@ -3464,9 +3658,9 @@ function renderDecisivos(list){
     const nom = club==="RC"?"Central":"Newell's";
     return `<div class="col2 ${club==="RC"?"rc":"nob"}"><h3>${nom}</h3>
       <div class="big1 tap"${attrL(`Los 1–0 de ${nom}`,"Clásicos ganados con un solo gol",unoCero)}><b>${unoCero.length}</b>clásicos ganados 1–0 ›</div>
-      <h4>El gol del 1–0</h4><ol class="dl">${lista(uc, v=>v.n)||`<li class="sc-empty">Sin datos en este recorte.</li>`}</ol>
+      <h4>El gol del 1–0</h4><ol class="dl">${lista(uc, v=>v.n)||`<li class="sc-empty">Sin datos en estos partidos.</li>`}</ol>
       <div class="big1 tap"${attrL(`Triunfos de ${nom} por un gol`,"Los partidos más ajustados que ganó",ajust)}><b>${ajust.length}</b>triunfos por un solo gol de diferencia ›</div>
-      <h4>Más goles en clásicos ganados</h4><ol class="dl">${lista(enTriunfos, v=>v)||`<li class="sc-empty">Sin datos en este recorte.</li>`}</ol></div>`;
+      <h4>Más goles en clásicos ganados</h4><ol class="dl">${lista(enTriunfos, v=>v)||`<li class="sc-empty">Sin datos en estos partidos.</li>`}</ol></div>`;
   };
   el.innerHTML = `<div class="dec2">${col("RC")}${col("NOB")}</div>`;
 }
@@ -3593,6 +3787,57 @@ function initBuscador(){
     else if(t==="fecha") ir("tuclasico","tcF");
   }));
 }
+/* ── ÚLTIMOS N / ENTRE DOS AÑOS: responde ahí mismo y no cambia nada más de la página ── */
+function initPieza(){
+  const an = DATA.map(m=>+m.a), A0 = Math.min(...an), A1 = Math.max(...an); let k = "";
+  $("#busOut").insertAdjacentHTML("beforebegin", `<div class="pz" id="pz"><div class="pz-2">
+    <div><p class="pz-t">Ver los últimos clásicos</p><div class="pz-f">${[5,10,20,50].map(n=>`<button type="button" data-pzk="u${n}" aria-pressed="false" aria-label="Los últimos ${n} clásicos">${n}</button>`).join("")}</div></div>
+    <div><p class="pz-t">Ver los clásicos entre dos años</p><form id="pzF" novalidate>
+      <label class="pz-c"><span>Desde el año</span><input id="pzD" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1982"></label>
+      <label class="pz-c"><span>Hasta el año</span><input id="pzH" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Ej: 1991"></label>
+      <button class="pz-go">Ver</button></form><p class="pz-e" id="pzE" role="alert"></p></div></div>${decBtns(true)}<div id="pzR"></div></div>`);
+  const D = $("#pzD"), H = $("#pzH"), E = $("#pzE");
+  function pintar(){
+    $$("[data-pzk]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.pzk===k)));
+    $$("#pz [data-dc]").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.dc===k)));
+    if(!k){ $("#pzR").innerHTML = ""; return; }
+    const ms = perDe(DATA.filter(m=>!st.of||m.am!=="Amistoso"), k), t = (k[0]==="u" ? "Los "+perTxt(k) : k.slice(1,5)===k.slice(6) ? "Año "+k.slice(6) : `Entre ${k.slice(1,5)} y ${k.slice(6)}`)+(st.of?" (oficiales)":""), jg = ms.filter(m=>m.j);
+    const cab = `<div class="pz-h"><h3>${t}</h3><button type="button" class="pz-x" data-pzx>Cerrar ✕</button></div>`;
+    if(!ms.length){ $("#pzR").innerHTML = `<div class="pz-r">${cab}<p style="margin:0">No hubo clásicos.</p></div>`; return; }
+    const gol = club => {
+      const mp = new Map();
+      jg.forEach(m=>(club==="RC"?m.grc:m.gnob).forEach(g=>{ if(!g.ag&&g.j) mp.set(g.j,(mp.get(g.j)||0)+(+g.c||1)); }));
+      const l = [...mp.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"es")); if(!l.length) return "sin goles";
+      const ig = l.filter(x=>x[1]===l[0][1]).length-1;
+      return `<button type="button" class="jlink" data-jug="${esc(club+"|"+l[0][0])}">${esc(l[0][0])}</button>, ${plural(l[0][1],"gol","goles")}${ig?`, igualado con ${ig} más`:""}`;
+    };
+    const num = (g,cl,q,l) => { const x = porG(ms,g); return `<div class="${cl}${x.length?" tap":""}"${attrL(`${t}: ${q}`,"",x)}><b>${x.length}</b><span>${x.length===1&&g==="E"?"empate":l}</span></div>`; };
+    $("#pzR").innerHTML = `<div class="pz-r">${cab}<div class="pz-b"><div class="pz-n">${num("RC","rc-t","ganó Central","ganó Central")}${num("E","emp-t","empates","empates")}${num("NOB","nob-t","ganó Newell's","ganó Newell's")}</div>
+      <ul class="pz-d"><li>Goleador de Central: ${gol("RC")}</li><li>Goleador de Newell's: ${gol("NOB")}</li>${(x=>x?`<li>${x===1?"Otro partido quedó":`Otros ${x} partidos quedaron`} sin resultado.</li>`:"")(ms.filter(m=>!conRes(m)).length)}</ul></div>
+      <button type="button" class="pz-go v" data-l="${regL(t,"",ms)}">${ms.length===1?"Ver el partido":`Ver los ${ms.length} partidos`}</button></div>`;
+  }
+  function elegir(x){
+    k = x; E.textContent = ""; pintar();
+    const r = $(".pz-r"); if(r && r.getBoundingClientRect().bottom > innerHeight-20) r.scrollIntoView({behavior:RM.matches?"auto":"smooth", block:"start"});
+  }
+  $("#pz").addEventListener("click", e=>{
+    const b = e.target.closest("button"); if(!b) return;
+    const n = b.dataset.pzk || b.dataset.dc;
+    if(n){ D.value = H.value = ""; elegir(n===k ? "" : n); }
+    else if("pzx" in b.dataset){ D.value = H.value = ""; elegir(""); $("#pz").scrollIntoView({block:"nearest"}); }
+  });
+  [D,H].forEach(i=>i.addEventListener("input",()=>{ i.value = i.value.replace(/\D/g,""); E.textContent = ""; if(i===D && i.value.length===4) H.focus(); }));
+  $("#pzF").addEventListener("submit", e=>{
+    e.preventDefault(); let a = +D.value, b = +H.value;
+    const mal = (i,t) => { E.textContent = t; i.focus(); };
+    if(!a) return mal(D,"Escribí desde qué año.");
+    if(!b) return mal(H,"Escribí hasta qué año.");
+    if(a>b){ [a,b] = [b,a]; D.value = a; H.value = b; }
+    if(a<A0 || b>A1) return mal(a<A0?D:H, `Los clásicos van de ${A0} a ${A1}.`);
+    document.activeElement.blur(); elegir(`a${a}-${b}`);
+  });
+  const _r = render; render = function(x){ _r(x); pintar(); };
+}
 function initLanding(){
   const fl = document.createElement("div"); fl.className="flot";
   fl.innerHTML = `<button type="button" class="arriba" hidden aria-label="Volver arriba">↑</button><button type="button" class="menu" aria-label="Ver secciones">☰ Secciones</button>`;
@@ -3601,7 +3846,7 @@ function initLanding(){
   const ar = $(".arriba",fl); ar.addEventListener("click",()=>window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"}));
   let tk=false; window.addEventListener("scroll",()=>{ if(tk) return; tk=true; requestAnimationFrame(()=>{ ar.hidden = window.scrollY < 900; tk=false; }); }, {passive:true});
   document.addEventListener("click", e=>{ if(e.target.closest("[data-arriba]")) window.scrollTo({top:0,behavior:RM.matches?"auto":"smooth"}); });
-  renderHoy(); renderCierre(); initBuscador(); initEras(); renderCuenta();
+  renderHoy(); renderCierre(); initBuscador(); initPieza(); initSecs(); initEras(); renderCuenta();
   { const t = porG(DATA,"RC").length, e = porG(DATA,"E").length, n = porG(DATA,"NOB").length, d = t-n;
     const goles = DATA.filter(m=>m.j).reduce((a,m)=>a+m.rc+m.nob,0);
     const hs = $("#heroShr"); if(hs) hs.dataset.share = `La historia completa del Clásico Rosarino, partido por partido desde 1905.\n\nBuscá el clásico del día que naciste, los goleadores de cada época y las rachas, y poné a prueba lo que sabés en la trivia.\n\nEntrá acá:`; }
@@ -3609,8 +3854,7 @@ function initLanding(){
   window.addEventListener("hashchange", abrirDesdeLink);
 }
 function renderLanding(){
-  const list = filtrar();
-  renderAdn(list); renderUltima(list); renderCabalas(list); renderDecisivos(list); renderEpocas(); renderTorneos(list); renderCanchas(list);
+  renderEpocas();
 }
 const _render3 = render;
 render = function(anim){ _render3(anim); renderLanding(); marcarEras(); };
@@ -3654,7 +3898,7 @@ function renderCuenta(){
   $$("[data-cta]",el).forEach(b=>b.addEventListener("click",()=>{ const f=filas[+b.dataset.cta]; st.era=f.era; st.of=f.of; cambio(); $("#balance").scrollIntoView({behavior:RM.matches?"auto":"smooth"}); }));
 }
 
-buildCols(); llenarSelects(); initControles(); initOficiales(); initCarrera(); initFichas(); initTuClasico(); dibujarTrivia(); initCarreraClick(); initLanding(); $("#curMas").addEventListener("click",()=>renderCuriosidades(filtrar(),true)); render(false);
+buildCols(); llenarSelects(); initControles(); initOficiales(); initCarrera(); initFichas(); initTuClasico(); dibujarTrivia(); initCarreraClick(); initLanding(); $("#curMas").addEventListener("click",()=>enSec("curiosidades", l=>renderCuriosidades(l,true))); render(false);
 })();
 </script>
 </body>
